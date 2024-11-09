@@ -1,13 +1,18 @@
 # ros2-rover-gui
 
-
-Startup:
+### Startup:
 
 ```bash
 ros2 launch rosbridge_server rosbridge_websocket_launch.xml 
 ```
 
 ```bash
-npm start
+./start_gui.bash
 ```
+
+### Current State:
+![image](current.png)
+
+
+
 
