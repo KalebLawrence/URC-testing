@@ -2,6 +2,7 @@ import React from 'react';
 import NavBar from './components/NavBar/NavBar';
 // import DataGraph from './components/DataGraph/DataGraph';
 import CmdVelJoystick from './components/CmdVelJoystick/CmdVelJoystick';
+import Cameras from './components/Cameras/Cameras';
 import DataFooter from './components/DataFooter/DataFooter';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
@@ -21,9 +22,7 @@ const App = () => {
             </div>
           } />
           <Route path="/Cameras" element={
-            <div>
-              camera stuff
-            </div>
+            <Cameras/>
           }/>
           <Route path="/Map" element={
             <div>
