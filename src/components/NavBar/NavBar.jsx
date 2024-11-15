@@ -1,5 +1,6 @@
+import './NavBar.css';
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 
 const NavBar = () => {
   const styles = {
@@ -10,7 +11,7 @@ const NavBar = () => {
       display: 'flex',
       justifyContent: 'space-between',
     },
-    link: {
+    NavLink: {
       fontSize: 20,
       color: '#000',
       flex: 1,
@@ -29,11 +30,11 @@ const NavBar = () => {
 
   return (
     <nav style={styles.navbar}>
-      <Link to="/" style={styles.link} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Home</Link>
-      <Link to="/Cameras" style={styles.link} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Cameras</Link>
-      <Link to="/Map" style={styles.link} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Map</Link>
-      <Link to="/Science" style={styles.link} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Science</Link>
-      <Link to="/Manipulator" style={styles.link} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Manipulator</Link>
+      <NavLink to="/" style={styles.NavLink} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Home</NavLink>
+      <NavLink to="/Cameras" style={styles.NavLink} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Cameras</NavLink>
+      <NavLink to="/Map" style={styles.NavLink} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Map</NavLink>
+      <NavLink to="/Science" style={styles.NavLink} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Science</NavLink>
+      <NavLink to="/Manipulator" style={styles.NavLink} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Manipulator</NavLink>
     </nav>
   );
 };
