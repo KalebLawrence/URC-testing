@@ -4,7 +4,7 @@
 - [ ] Data & All Tabs
   - [x] current and voltage for all motors
   - [ ] communication state - delay, signal strength
-  - [x] graph any number topic
+  - [x] graph any numbered topic
   - [ ] map view
     - [ ] place and save gps location
     - [ ] see current gps location
