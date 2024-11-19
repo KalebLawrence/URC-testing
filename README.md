@@ -1,6 +1,12 @@
 # ros2-rover-gui
 
 ## To Do
+
+### Layouts
+  - [ ] Tabs
+  - [ ] Drag and drop windows with saveable configurations
+
+### Features
 - [ ] Data & All Tabs
   - [x] current and voltage for all motors
   - [ ] communication state - delay, signal strength
@@ -26,7 +32,6 @@
 - [ ] Misc
   - [ ] swap uart/can link
   - [ ] individual device restart
-
 
 ## Startup:
 
