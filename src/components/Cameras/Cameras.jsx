@@ -239,6 +239,9 @@ const Cameras = () => {
                     if (group.angle < 10 || group.angle > 350) {
                         group.angle = 0;
                     }
+                    if (group.angle > 170 && group.angle < 190) {
+                        group.angle = 180;
+                    }
                 })
                 group.on('selected', () => {
                     canvas.bringObjectToFront(group);
@@ -284,17 +287,18 @@ const Cameras = () => {
                 let obj = options.target;
                 let [width, height] = [obj.width * obj.scaleX, obj.height * obj.scaleY];
                 // Horizontal
-                if (obj.left < 0) {
-                    obj.left = 0;
-                } else if (obj.left + width > canvas.width) {
-                    obj.left = canvas.width - width;
+                if (obj.getCenterPoint().x - width/2 < 0) {
+                    obj.setPositionByOrigin({x: width/2, y: obj.getCenterPoint().y});
+                } else if (obj.getCenterPoint().x + width/2 > canvas.width) {
+                    obj.setPositionByOrigin({x: canvas.width - width/2, y: obj.getCenterPoint().y});
                 }
                 // Vertical
-                if (obj.top < 0) {
-                    obj.top = 0;
-                } else if (obj.top + height > canvas.height) {
-                    obj.top = canvas.height - height;
+                if (obj.getCenterPoint().y - height/2 < 0) {
+                    obj.setPositionByOrigin({x: obj.getCenterPoint().x, y: height/2});
+                } else if (obj.getCenterPoint().y + height/2 > canvas.height) {
+                    obj.setPositionByOrigin({x: obj.getCenterPoint().x, y: canvas.height - height/2}, 'center', 'center');
                 }
+                console.log(obj.getCenterPoint().y);
             })
         }
     })

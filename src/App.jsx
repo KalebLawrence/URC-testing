@@ -93,7 +93,7 @@ const styles = {
     height: '25%', 
     width: '100%', 
     display: 'flex',
-    flexDirection: 'row', 
+    flexDirection: 'row',
   },
   buffer: {
     width: '2px',
