@@ -1,22 +1,31 @@
 import * as React from 'react';
-import Map, { Marker, Popup } from 'react-map-gl';
+import Map, { Layer, Marker, Popup, Source } from 'react-map-gl';
 import Pin from './pin.png';
-import 'mapbox-gl/dist/mapbox-gl.css'; 
-import { DrawLineStringMode, Editor } from 'react-map-gl-draw';
+import 'mapbox-gl/dist/mapbox-gl.css';
 
 const MapPage = () => {
     const [markerLocations, setMarkerLocations] = React.useState([]);
     const [selectedMarker, setSelectedMarker] = React.useState(-1);
     const [descriptions, setDescriptions] = React.useState([]);
+    const [isLoaded, setIsLoaded] = React.useState(false);
+
+    const lines = {
+        type: "Feature",
+        properties: {},
+        geometry: {
+            type: "LineString",
+            coordinates: markerLocations
+        }
+    };
 
     function addMarker(event) {
         if(!event.originalEvent.ctrlKey) {
             return;
         }
-        const newMarker = {
-            longitude: event.lngLat.lng,
-            latitude: event.lngLat.lat
-        };
+        const newMarker = [
+            event.lngLat.lng,
+            event.lngLat.lat,
+        ];
 
         setMarkerLocations([...markerLocations, newMarker]);
     }
@@ -40,20 +49,20 @@ const MapPage = () => {
         }}
         style={{width: 600, height: 400}}    
         mapStyle="mapbox://styles/mapbox/standard-satellite"
-        onClick = {addMarker}>
-            {console.log(markerLocations)}
-            <DrawLineStringMode />
+        onClick = {addMarker}
+        onLoad = {() => setIsLoaded(true)}>
+            {console.log(isLoaded)}
             {markerLocations.map((marker, index) => (
                 <Marker draggable={true} key={index} 
-                        longitude={marker.longitude} latitude={marker.latitude}
+                        longitude={marker[0]} latitude={marker[1]}
                         onClick={() => setSelectedMarker(index)}>
                     <img src={Pin} height={32} style={{paddingbottom: 32}}></img>
                 </Marker>
             ))}
-            {selectedMarker >= 0 && (
+            {selectedMarker >= 0 && 
                 <Popup
-                    longitude={markerLocations[selectedMarker].longitude}
-                    latitude={markerLocations[selectedMarker].latitude}
+                    longitude={markerLocations[selectedMarker][0]}
+                    latitude={markerLocations[selectedMarker][1]}
                     closeButton={true}
                     closeOnClick={false}
                     onClose={() => setSelectedMarker(-1)}>
@@ -61,7 +70,24 @@ const MapPage = () => {
                     <div>Generic Description</div>
                     <button onClick={removeMarker}>Delete?</button>
                 </Popup>
-            )}
+            }
+            {isLoaded &&  
+                <Source id="polylineLayer" type="geojson" data={lines}>
+                    <Layer
+                        id="lineLayer"
+                        type="line"
+                        source="lines"
+                        layout={{
+                        "line-join": "round",
+                        "line-cap": "round"
+                        }}
+                        paint={{
+                        "line-color": "rgba(3, 170, 238, 1)",
+                        "line-width": 5
+                        }}
+                    />
+                </Source>
+            }
         </Map>
     );
 }
