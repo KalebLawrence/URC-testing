@@ -14,7 +14,7 @@ const MapPage = () => {
         properties: {},
         geometry: {
             type: "LineString",
-            coordinates: markerLocations
+            coordinates: markerLocations.map(marker => [marker.longitude, marker.latitude])
         }
     };
 
@@ -22,10 +22,10 @@ const MapPage = () => {
         if(!event.originalEvent.ctrlKey) {
             return;
         }
-        const newMarker = [
-            event.lngLat.lng,
-            event.lngLat.lat,
-        ];
+        const newMarker = {
+            longitude: event.lngLat.lng,
+            latitude: event.lngLat.lat,
+        }
 
         setMarkerLocations([...markerLocations, newMarker]);
     }
@@ -54,15 +54,15 @@ const MapPage = () => {
             {console.log(isLoaded)}
             {markerLocations.map((marker, index) => (
                 <Marker draggable={true} key={index} 
-                        longitude={marker[0]} latitude={marker[1]}
+                        longitude={marker.longitude} latitude={marker.latitude}
                         onClick={() => setSelectedMarker(index)}>
                     <img src={Pin} height={32} style={{paddingbottom: 32}}></img>
                 </Marker>
             ))}
             {selectedMarker >= 0 && 
                 <Popup
-                    longitude={markerLocations[selectedMarker][0]}
-                    latitude={markerLocations[selectedMarker][1]}
+                    longitude={markerLocations[selectedMarker].longitude}
+                    latitude={markerLocations[selectedMarker].latitude}
                     closeButton={true}
                     closeOnClick={false}
                     onClose={() => setSelectedMarker(-1)}>
