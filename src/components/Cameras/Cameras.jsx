@@ -1,6 +1,9 @@
 import './Cameras.css';
 import { useRef, useState, useEffect } from 'react';
 import { Canvas, FabricText, Rect, Group, Path, Circle } from 'fabric';
+import { io } from 'socket.io-client';
+
+const socket = io.connect('http://localhost:3002');
 
 const Cameras = () => {
     const canvasRef = useRef(null);
