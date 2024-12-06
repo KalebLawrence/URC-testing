@@ -5,6 +5,7 @@ import CmdVelJoystick from './components/CmdVelJoystick/CmdVelJoystick';
 import Cameras from './components/Cameras/Cameras';
 import DataFooter from './components/DataFooter/DataFooter';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import MapPage from './components/Map/Map';
 
 const App = () => {
   return (
@@ -25,9 +26,7 @@ const App = () => {
             <Cameras/>
           }/>
           <Route path="/Map" element={
-            <div>
-              map stuff
-            </div>
+            <MapPage/>
           }/>
           <Route path="/Science" element={
             <div>
