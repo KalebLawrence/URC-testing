@@ -1,9 +1,9 @@
 import './Cameras.css';
 import { useRef, useState, useEffect } from 'react';
-import { Canvas, FabricText, Rect, Group, Path, Circle } from 'fabric';
-import { io } from 'socket.io-client';
+import { Canvas, FabricText, Rect, Group, Path, Circle, FabricImage } from 'fabric';
+//import { io } from 'socket.io-client';
 
-const socket = io.connect('http://localhost:3002');
+//const socket = io.connect('http://localhost:3002');
 
 const Cameras = () => {
     const canvasRef = useRef(null);
@@ -137,16 +137,15 @@ const Cameras = () => {
                 let screenshotColors = ['#E0E0E0', '#EFEFEF'];
                 let screenshotBackground = new Rect({
                     top: 0, left: 0,
-                    width: 90, height: 20,
+                    width: 20, height: 20,
                     fill: screenshotColors[0],
                     rx: 2, ry: 2,
                 })
-                let screenshotText = new FabricText('Screenshot', {
-                    top: 10, left: 45,
-                    originX: 'center', originY: 'center',
-                    fontSize: 14, fontWeight: 'bold',
+                let screenshotIcon = new Path('M 0 0 L 0 3 M 0 0 L 3 0 M 12 12 L 9 12 M 12 12 L 12 9 M 0 12 L 0 9 M 0 12 L 3 12 M 12 0 L 9 0 M 12 0 L 12 3', {
+                    top: 3, left: 3,
+                    stroke: '#494949', strokeWidth: 2.5, strokeLineCap: 'round',
                 })
-                let screenshot = new Group([screenshotBackground, screenshotText], {
+                let screenshot = new Group([screenshotBackground, screenshotIcon], {
                     top: padding, left: -size/2 + padding*2 + selected.width,
                     hoverCursor: 'pointer',
                     subTargetCheck: true,
