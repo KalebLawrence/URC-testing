@@ -18,7 +18,7 @@ const CmdVelJoystick = () => {
             console.log('Connected to ROS!');
             cmdVel.current = new ROSLIB.Topic({
                 ros: ros.current,
-                name: '/cmd_vel',
+                name: '/turtle1/cmd_vel',
                 messageType: 'geometry_msgs/Twist'
             });
         });
@@ -84,6 +84,7 @@ const CmdVelJoystick = () => {
 const styles = {
     joystickContainer: {
         zIndex: 1000,
+        padding: '40px',
     },
 };
 

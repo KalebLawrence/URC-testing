@@ -1,7 +1,5 @@
 import React from 'react';
 import NavBar from './components/NavBar/NavBar';
-// import DataGraph from './components/DataGraph/DataGraph';
-import CmdVelJoystick from './components/CmdVelJoystick/CmdVelJoystick';
 import Cameras from './components/Cameras/Cameras';
 import DataFooter from './components/DataFooter/DataFooter';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
@@ -11,53 +9,40 @@ const App = () => {
   return (
     <Router>
       <main style={styles.main}>
-        <div style={styles.topBox}><NavBar/></div>
+
+        <div style={styles.topBox}>
+          <NavBar/>
+        </div>
+
         <div style={styles.centerBox}>
-        <Routes>
+          <Routes>
+            <Route path="/" element={
+              <div></div>
+            } />
+            <Route path="/Cameras" element={
+              <Cameras/>
+            }/>
+            <Route path="/Map" element={
+              <MapPage/>
+            }/>
+            <Route path="/Science" element={
+              <div>
+                science stuff
+              </div>
+            }/>
+            <Route path="/Manipulator" element={
+              <div>
+                manipulator stuff
+              </div>
+            }/>
 
 
-          <Route path="/" element={
-            <div>
-              <p>joystick controls</p>
-              <CmdVelJoystick/>
-            </div>
-          } />
-          <Route path="/Cameras" element={
-            <Cameras/>
-          }/>
-          <Route path="/Map" element={
-            <MapPage/>
-          }/>
-          <Route path="/Science" element={
-            <div>
-              science stuff
-            </div>
-          }/>
-          <Route path="/Manipulator" element={
-            <div>
-              manipulator stuff
-            </div>
-          }/>
-
-
-        </Routes>
+          </Routes>
         </div>
 
 
         <div style={styles.bottomBox}>
         <DataFooter/>
-
-          {/* <div style={styles.bottomThird1}>Motor Data</div>
-          <div style={styles.buffer}></div>
-          <div style={styles.bottomThird2}>
-            Selectable Data
-            <DataGraph/>
-            </div>
-          <div style={styles.buffer}></div>
-          <div style={styles.bottomThird3}>
-            Selectable Data
-            <DataGraph/>
-            </div> */}
         </div>
       </main>
     </Router>
@@ -72,7 +57,7 @@ const styles = {
     height: '100vh',
   },
   topBox: {
-    backgroundColor: 'red',
+    backgroundColor: '',
     height: '5%',     
     width: '100%',     
     display: 'flex',     
@@ -80,8 +65,8 @@ const styles = {
     alignItems: 'center',
   },
   centerBox: {
-    backgroundColor: 'lightblue',
-    height: '70%',
+    backgroundColor: 'blue',
+    height: '75%',
     width: '100%',
     display: 'flex',
     justifyContent: 'center',
@@ -89,7 +74,7 @@ const styles = {
     overflow: 'hidden',
   },
   bottomBox: {
-    height: '25%', 
+    height: '20%', 
     width: '100%', 
     display: 'flex',
     flexDirection: 'row',

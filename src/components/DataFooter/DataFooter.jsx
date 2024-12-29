@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import CmdVelJoystick from '../CmdVelJoystick/CmdVelJoystick';
 import ROSLIB from 'roslib';
+
+const DISP_NUM_LIM = 100.00;
 
 const DataFooter = () => {
   const [motors, setMotors] = useState({
@@ -18,95 +21,87 @@ const DataFooter = () => {
 
   useEffect(() => {
     const ros = new ROSLIB.Ros({
-      url: 'ws://localhost:9090'
+      url: 'ws://localhost:9090',
     });
 
     ros.on('error', (error) => {
       console.error("ROS WebSocket error:", error);
     });
-    
+
     ros.on('connection', () => {
       console.log("Connected to ROS WebSocket");
     });
-    
+
     ros.on('close', () => {
       console.log("ROS WebSocket connection closed");
     });
 
-    const frontLeftTopic = new ROSLIB.Topic({
-      ros: ros,
-      name: '/front_left_data',
-      messageType: 'my_robot_msgs/SensorData'
-    });
+    const topics = [
+      { name: '/front_left_data', key: 'frontleft' },
+      { name: '/front_right_data', key: 'frontright' },
+      { name: '/back_left_data', key: 'backleft' },
+      { name: '/back_right_data', key: 'backright' },
 
-    const frontRightTopic = new ROSLIB.Topic({
-      ros: ros,
-      name: '/front_right_data',
-      messageType: 'my_robot_msgs/SensorData'
-    });
+      { name: '/rail_data', key: 'rail' },
+      { name: '/shoulder_data', key: 'shoulder' },
+      { name: '/elbow_data', key: 'elbow' },
+      { name: '/pitch_data', key: 'pitch' },
+      { name: '/roll_data', key: 'roll' },
+      { name: '/claw_data', key: 'claw' },
 
-    const backLeftTopic = new ROSLIB.Topic({
-      ros: ros,
-      name: '/back_left_data',
-      messageType: 'my_robot_msgs/SensorData'
-    });
+    ];
 
-    const backRightTopic = new ROSLIB.Topic({
-      ros: ros,
-      name: '/back_right_data',
-      messageType: 'my_robot_msgs/SensorData'
-    });
+    const subscriptions = topics.map(({ name, key }) => {
+      const topic = new ROSLIB.Topic({
+        ros: ros,
+        name: name,
+        messageType: 'std_msgs/Float64',
+      });
 
-    // Subscribe to topics
-    frontLeftTopic.subscribe((message) => {
-      if (message.volts !== undefined && message.amps !== undefined) {
-        setMotors((prevMotors) => ({
-          ...prevMotors,
-          frontleft: { volts: message.volts.toFixed(1), amps: message.amps.toFixed(1) },
-        }));
-      }
-    });
+      // Uncomment the commented portions to get real data
+      // TODO: add features to detect if the motors have overcurrented or overvolted using the status #2/3 messages
+      // TODO: add buttons to reset each motor
+      topic.subscribe((message) => {
+        // if (message.volts !== undefined && message.amps !== undefined) {
+          setMotors((prevMotors) => ({
+            ...prevMotors,
+            [key]: {
+              // volts: message.volts,
+              // amps: message.amps,
+              volts: message.data,
+              amps: message.data,
+            },
+          }));
+        // }
+      });
 
-    frontRightTopic.subscribe((message) => {
-      if (message.volts !== undefined && message.amps !== undefined) {
-        setMotors((prevMotors) => ({
-          ...prevMotors,
-          frontright: { volts: message.volts.toFixed(1), amps: message.amps.toFixed(1) },
-        }));
-      }
-    });
-
-    backLeftTopic.subscribe((message) => {
-      if (message.volts !== undefined && message.amps !== undefined) {
-        setMotors((prevMotors) => ({
-          ...prevMotors,
-          backleft: { volts: message.volts.toFixed(1), amps: message.amps.toFixed(1) },
-        }));
-      }
-    });
-
-    backRightTopic.subscribe((message) => {
-      if (message.volts !== undefined && message.amps !== undefined) {
-        setMotors((prevMotors) => ({
-          ...prevMotors,
-          backright: { volts: message.volts.toFixed(1), amps: message.amps.toFixed(1) },
-        }));
-      }
+      return topic;
     });
 
     return () => {
-      frontLeftTopic.unsubscribe();
-      frontRightTopic.unsubscribe();
-      backLeftTopic.unsubscribe();
-      backRightTopic.unsubscribe();
+      subscriptions.forEach((topic) => topic.unsubscribe());
     };
   }, []);
 
+  const renderMotorData = (name, motor) => (
+    <div key={name} style={styles.dataBox}>
+      <div style={styles.label}>{name}</div>
+      <div style={styles.grid}>
+        <div style={styles.number}>
+          {motor.volts > DISP_NUM_LIM ? "large volts" : `${motor.volts.toFixed(1)} volts`}<br />
+          {motor.amps > DISP_NUM_LIM ? "large amps" : `${motor.amps.toFixed(1)} amps`}
+        </div>
+        <div style={styles.resetButton}>Reset</div>
+      </div>
+    </div>
+  );
+  
+
   const drivetrainMotors = [
-    { name: 'Front Left', motor: motors.frontleft },
-    { name: 'Front Right', motor: motors.frontright },
-    { name: 'Back Left', motor: motors.backleft },
-    { name: 'Back Right', motor: motors.backright },
+    { name: 'Front (L)', motor: motors.frontleft },
+    { name: 'Front (R)', motor: motors.frontright },
+    { name: 'Back (L)', motor: motors.backleft },
+    { name: 'Back (R)', motor: motors.backright },
   ];
 
   const manipulatorMotors = [
@@ -117,99 +112,95 @@ const DataFooter = () => {
     { name: 'Roll', motor: motors.roll },
     { name: 'Claw', motor: motors.claw },
   ];
-  
+
+const styles = {
+    footer: {
+      display: 'flex',
+      flexDirection: 'row',
+      justifyContent: 'flex-start',
+      alignItems: 'flex-start',
+      backgroundColor: '#DDD',
+      width: '100%',
+      alignItems: 'center',
+    },
+    footerElectronicsData: {
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'flex-start',
+      alignItems: 'flex-start',
+      backgroundColor: '#DDD',
+      width: '100%',
+    },
+    groupContainer: {
+      marginBottom: '15px',
+      marginTop: '-3px'
+    },
+    manipulatorGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(6, 1fr)',
+      gap: '5px',
+    },
+    driveGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(4, 1fr)',
+      gap: '5px',
+    },
+    dataBox: {
+      backgroundColor: '#888',
+      color: 'white',
+      flexDirection: 'column',
+      height: '60px',
+      width: '80px',
+    },
+    label: {
+      fontSize: '16px',
+      margin: '4px',
+      textAlign: 'left',
+    },
+    title: {
+      fontSize: '12px',
+      margin: '2px',
+    },
+    number: {
+      fontSize: '16px',
+      margin: '-5px',
+      textAlign: 'center',
+    },
+    grid: {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+    },
+    resetButton:{
+      backgroundColor: '#FF0000',
+      margin: '8px',
+      width: '80px',
+      height: '12px',
+      fontSize: '12px',
+      textAlign: 'center',
+    },
+  };
+
   return (
     <div style={styles.footer}>
-      <div>
-        <h4 style={styles.groupLabel}>Drivetrain</h4>
-        <div style={styles.leftGrid}>
-          {drivetrainMotors.map(({ name, motor }) => (
-            <div key={name} style={styles.dataBox}>
-              <h5 style={styles.title}>{name}</h5>
-              <div style={styles.grid}>
-                <div style={styles.number}>{motor.volts}</div>
-                <div style={styles.label}>Voltage (Volts)</div>
-                <div style={styles.number}>{motor.amps}</div>
-                <div style={styles.label}>Current (Amps)</div>
-              </div>
-            </div>
-          ))}
+      <CmdVelJoystick></CmdVelJoystick>
+    <div style={styles.footerElectronicsData}>
+      <div style={styles.groupContainer}>
+        <div style={styles.title}>Drivetrain</div>
+        <div style={styles.driveGrid}>
+          {drivetrainMotors.map(({ name, motor }) => renderMotorData(name, motor))}
         </div>
       </div>
-  
-      <div>
-        <h4 style={styles.groupLabel}>Manipulator</h4>
-        <div style={styles.rightGrid}>
-          {manipulatorMotors.map(({ name, motor }) => (
-            <div key={name} style={styles.dataBox}>
-              <h5 style={styles.title}>{name}</h5>
-              <div style={styles.grid}>
-                <div style={styles.number}>{motor.volts}</div>
-                <div style={styles.label}>Voltage (Volts)</div>
-                <div style={styles.number}>{motor.amps}</div>
-                <div style={styles.label}>Current (Amps)</div>
-              </div>
-            </div>
-          ))}
+      <div style={styles.groupContainer}>
+      <div style={styles.title}>Manipulator</div>
+      <div style={styles.manipulatorGrid}>
+          {manipulatorMotors.map(({ name, motor }) => renderMotorData(name, motor))}
         </div>
       </div>
     </div>
-  );
-  
-};
+  </div>
 
-const styles = {
-  footer: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    backgroundColor: '#DDD',
-    width: '100%',
-    paddingLeft: '10px',
-    paddingRight: '10px',
-  },
-  leftGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(2, 1fr)',
-    gridTemplateRows: 'repeat(2, 1fr)',
-    gap: '10px',
-  },
-  rightGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(3, 1fr)',
-    gridTemplateRows: 'repeat(2, 1fr)',
-    gap: '10px',
-  },
-  dataBox: {
-    backgroundColor: '#888',
-    color: 'white',
-    flexDirection: 'column',
-    height: '120px',
-    width: '120px',
-  },
-  title: {
-    fontSize: '16px',
-    margin: 5,
-  },
-  number: {
-    fontSize: '24px',
-    margin: 0,
-  },
-  label: {
-    fontSize: '14px',
-    margin: 0,
-  },
-  groupLabel: {
-    textAlign: 'center',
-    alignItems: 'center',
-    marginBottom: '5px',
-    fontSize: '18px',
-    color: '#000',
-  },
-  grid: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
+  );
 };
 
 export default DataFooter;

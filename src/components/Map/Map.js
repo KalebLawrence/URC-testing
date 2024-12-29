@@ -9,6 +9,8 @@ const MapPage = () => {
     const [descriptions, setDescriptions] = React.useState([]);
     const [isLoaded, setIsLoaded] = React.useState(false);
 
+    // MDRS: 38.406379360537635, -110.7916846144491
+
     const lines = {
         type: "Feature",
         properties: {},

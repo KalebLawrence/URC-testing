@@ -12,7 +12,7 @@ const NavBar = () => {
       justifyContent: 'space-between',
     },
     NavLink: {
-      fontSize: 20,
+      fontSize: 16,
       color: '#000',
       flex: 1,
       height: '100%',
