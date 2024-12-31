@@ -1,4 +1,3 @@
-import './NavBar.css';
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 
@@ -21,20 +20,72 @@ const NavBar = () => {
       display: 'flex',
       justifyContent: 'center',
       alignItems: 'center',
-      transition: 'background-color 0.3s ease'
+      transition: 'background-color 0.3s ease',
+    },
+    NavLinkActive: {
+      fontWeight: 'bold', // Active link styling
     },
   };
 
-  const handleMouseEnter = (e) => { e.currentTarget.style.backgroundColor = '#888'; };
-  const handleMouseLeave = (e) => { e.currentTarget.style.backgroundColor = '#BBB'; };
+  const handleMouseEnter = (e) => {
+    e.currentTarget.style.backgroundColor = '#888';
+  };
+  const handleMouseLeave = (e) => {
+    e.currentTarget.style.backgroundColor = '#BBB';
+  };
 
   return (
     <nav style={styles.navbar}>
-      <NavLink to="/" style={styles.NavLink} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Home</NavLink>
-      <NavLink to="/Cameras" style={styles.NavLink} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Cameras</NavLink>
-      <NavLink to="/Map" style={styles.NavLink} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Map</NavLink>
-      <NavLink to="/Science" style={styles.NavLink} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Science</NavLink>
-      <NavLink to="/Manipulator" style={styles.NavLink} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>Manipulator</NavLink>
+      <NavLink
+        to="/"
+        style={({ isActive }) =>
+          isActive ? { ...styles.NavLink, ...styles.NavLinkActive } : styles.NavLink
+        }
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        Home
+      </NavLink>
+      <NavLink
+        to="/Cameras"
+        style={({ isActive }) =>
+          isActive ? { ...styles.NavLink, ...styles.NavLinkActive } : styles.NavLink
+        }
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        Cameras
+      </NavLink>
+      <NavLink
+        to="/Map"
+        style={({ isActive }) =>
+          isActive ? { ...styles.NavLink, ...styles.NavLinkActive } : styles.NavLink
+        }
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        Map
+      </NavLink>
+      <NavLink
+        to="/Science"
+        style={({ isActive }) =>
+          isActive ? { ...styles.NavLink, ...styles.NavLinkActive } : styles.NavLink
+        }
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        Science
+      </NavLink>
+      <NavLink
+        to="/Manipulator"
+        style={({ isActive }) =>
+          isActive ? { ...styles.NavLink, ...styles.NavLinkActive } : styles.NavLink
+        }
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        Manipulator
+      </NavLink>
     </nav>
   );
 };

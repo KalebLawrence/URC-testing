@@ -69,23 +69,33 @@ const CmdVelJoystick = () => {
     };
 
     return (
-        <div style={styles.joystickContainer}>
-            <Joystick 
-                size={100} 
-                baseColor="#888" 
-                stickColor="#BBB" 
-                move={handleMove}
-                stop={handleStop} 
-            />
+        <div>
+            <div style={styles.joystickContainer}>
+                <Joystick 
+                    size={100} 
+                    baseColor="#888" 
+                    stickColor="#BBB" 
+                    move={handleMove}
+                    stop={handleStop} 
+                />
+            </div>
+                <div style={styles.textLabel}>Backup Drivebase Controls</div>
+
         </div>
+
     );
 };
 
 const styles = {
     joystickContainer: {
         zIndex: 1000,
-        padding: '40px',
+        padding: '35px',
+        // textAlign: 'left',
     },
+    textLabel: {
+        textAlign: 'center',
+        fontSize: '12px'
+    }
 };
 
 export default CmdVelJoystick;

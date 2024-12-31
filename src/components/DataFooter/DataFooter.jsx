@@ -59,8 +59,6 @@ const DataFooter = () => {
       });
 
       // Uncomment the commented portions to get real data
-      // TODO: add features to detect if the motors have overcurrented or overvolted using the status #2/3 messages
-      // TODO: add buttons to reset each motor
       topic.subscribe((message) => {
         // if (message.volts !== undefined && message.amps !== undefined) {
           setMotors((prevMotors) => ({
@@ -117,8 +115,6 @@ const styles = {
     footer: {
       display: 'flex',
       flexDirection: 'row',
-      justifyContent: 'flex-start',
-      alignItems: 'flex-start',
       backgroundColor: '#DDD',
       width: '100%',
       alignItems: 'center',
@@ -128,12 +124,12 @@ const styles = {
       flexDirection: 'column',
       justifyContent: 'flex-start',
       alignItems: 'flex-start',
-      backgroundColor: '#DDD',
-      width: '100%',
+      // width: '100%',
+      paddingLeft: '10px',
+      paddingRight: '10px',
     },
     groupContainer: {
       marginBottom: '15px',
-      marginTop: '-3px'
     },
     manipulatorGrid: {
       display: 'grid',
@@ -153,17 +149,16 @@ const styles = {
       width: '80px',
     },
     label: {
-      fontSize: '16px',
+      fontSize: '15px',
       margin: '4px',
       textAlign: 'left',
     },
     title: {
       fontSize: '12px',
-      margin: '2px',
     },
     number: {
-      fontSize: '16px',
-      margin: '-5px',
+      fontSize: '15px',
+      margin: '-6px',
       textAlign: 'center',
     },
     grid: {
@@ -175,30 +170,53 @@ const styles = {
       backgroundColor: '#FF0000',
       margin: '8px',
       width: '80px',
-      height: '12px',
-      fontSize: '12px',
+      height: '17px',
+      fontSize: '15px',
       textAlign: 'center',
+      
+    },
+    communicationContainer: {
+      backgroundColor: '#FF0000',
+      fontSize: '16px',
+      width: '100px',
+      height: '100px',
+      textAlign: 'center',
+      flexDirection: 'column',
+
+
     },
   };
 
   return (
     <div style={styles.footer}>
       <CmdVelJoystick></CmdVelJoystick>
-    <div style={styles.footerElectronicsData}>
-      <div style={styles.groupContainer}>
-        <div style={styles.title}>Drivetrain</div>
-        <div style={styles.driveGrid}>
-          {drivetrainMotors.map(({ name, motor }) => renderMotorData(name, motor))}
+
+      <div style={styles.footerElectronicsData}>
+        <div style={styles.groupContainer}>
+          <div style={styles.title}>Drivetrain</div>
+          <div style={styles.driveGrid}>
+            {drivetrainMotors.map(({ name, motor }) => renderMotorData(name, motor))}
+          </div>
+        </div>
+        <div style={styles.groupContainer}>
+        <div style={styles.title}>Manipulator</div>
+        <div style={styles.manipulatorGrid}>
+            {manipulatorMotors.map(({ name, motor }) => renderMotorData(name, motor))}
+          </div>
         </div>
       </div>
-      <div style={styles.groupContainer}>
-      <div style={styles.title}>Manipulator</div>
-      <div style={styles.manipulatorGrid}>
-          {manipulatorMotors.map(({ name, motor }) => renderMotorData(name, motor))}
-        </div>
+
+      <div style={styles.communicationContainer}>
+        <div>hi</div>
+        <div>bye</div>
+
       </div>
+
+      <div>
+        Signal Strength
+      </div>
+
     </div>
-  </div>
 
   );
 };

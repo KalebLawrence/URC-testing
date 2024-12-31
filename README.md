@@ -46,6 +46,7 @@ ros2 launch rosbridge_server rosbridge_websocket_launch.xml
 ## Current State:
 ![image](current.png)
 
-
-
+## Notes:
+- Need to source custom message types in the terminal where the rosbridge is started
+- There is a spare /rail instead of /linear_rail somewhere in manipulator launch file
 
