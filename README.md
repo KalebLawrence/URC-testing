@@ -43,7 +43,7 @@ ros2 launch rosbridge_server rosbridge_websocket_launch.xml
 ```
 
 ## Current State:
-![image](current.png)
+![image](image.png)
 
 ## Notes:
 - Need to source custom message types in the terminal where the rosbridge is started
