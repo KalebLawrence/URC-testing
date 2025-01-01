@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ROSLIB from 'roslib';
 
-const MotorDataBox = ({ motorTopicPath, label }) => {
+const Motor = ({ motorTopicPath, label }) => {
     const [dataType1, setDataType1] = useState({
         motorTemperatureC: 0.0,
         voltageVolts: 0.0,
@@ -14,19 +14,19 @@ const MotorDataBox = ({ motorTopicPath, label }) => {
     });
 
     const [error, setError] = useState(null);
-    const [isHovered, setIsHovered] = useState(false); // Track hover state
-    const [isClicked, setIsClicked] = useState(false); // Track click state
+    const [isHovered, setIsHovered] = useState(false);
+    const [isClicked, setIsClicked] = useState(false);
+    const [countdown, setCountdown] = useState(null);
 
-    // Construct the topics dynamically based on motorName
-    const status1Topic = `${motorTopicPath}/rcvd/status1`;
+    const status1Topic =`${motorTopicPath}/rcvd/status1`;
     const status2Topic = `${motorTopicPath}/rcvd/status2`;
     const resetTopic = `${motorTopicPath}/send/reset`;
 
-    const handleResetButtonClick = () => {
-        const ros = new ROSLIB.Ros({
-            url: 'ws://localhost:9090',
-        });
+    const ros = new ROSLIB.Ros({
+        url: 'ws://localhost:9090',
+    });
 
+    const handleResetButtonClick = () => {
         const resetPub = new ROSLIB.Topic({
             ros: ros,
             name: resetTopic,
@@ -36,8 +36,19 @@ const MotorDataBox = ({ motorTopicPath, label }) => {
         const msg = new ROSLIB.Message({});
         resetPub.publish(msg);
 
-        setIsClicked(true); // Set clicked state to true on button click
-        setTimeout(() => setIsClicked(false), 200); // Reset clicked state after 200ms
+        setIsClicked(true);
+        setCountdown(1);
+
+        const countdownTimer = setInterval(() => {
+            setCountdown((prev) => {
+                if (prev === 1) {
+                    clearInterval(countdownTimer);
+                    setIsClicked(false);
+                    return null;
+                }
+                return prev - 1;
+            });
+        }, 1000);
     };
 
     useEffect(() => {
@@ -46,10 +57,6 @@ const MotorDataBox = ({ motorTopicPath, label }) => {
             setError("Missing topic names.");
             return;
         }
-
-        const ros = new ROSLIB.Ros({
-            url: 'ws://localhost:9090',
-        });
 
         ros.on('error', (err) => {
             console.error("ROS connection error:", err);
@@ -63,10 +70,9 @@ const MotorDataBox = ({ motorTopicPath, label }) => {
 
         ros.on('close', () => {
             console.warn("ROS WebSocket connection closed.");
-            setError("loading");
+            // setError("loading");
         });
 
-        // Subscribe to the status topics
         const topic1Sub = new ROSLIB.Topic({
             ros: ros,
             name: status1Topic,
@@ -103,25 +109,26 @@ const MotorDataBox = ({ motorTopicPath, label }) => {
 
     const styles = {
         container: {
-            backgroundColor: 'gray',
+            backgroundColor: isClicked ? 'red' : 'gray',
             display: 'flex',
             color: 'white',
             flexDirection: 'column',
             fontSize: '16px',
             width: '100px',
-            height: '120px',
+            height: '100px',
             justifyContent: 'space-between',
             alignItems: 'center',
         },
         label: {
             marginTop: '4px',
+            fontSize: '14px',
         },
         value: {
             margin: '2px',
             textAlign: 'center',
         },
         button: {
-            backgroundColor: isClicked ? '200000' : isHovered ? '#e60000' : '#ff0000',
+            backgroundColor: isHovered ? '#df0000' : '#ff0000',
             color: 'white',
             border: 'none',
             cursor: 'pointer',
@@ -139,8 +146,10 @@ const MotorDataBox = ({ motorTopicPath, label }) => {
         <div style={styles.container}>
             {label && <div style={styles.label}>{label}</div>}
 
-            {error ? (
-                <div color="red">{error}</div>
+            {countdown !== null ? (
+                <div>
+                    <div style={styles.value}>Resetting</div>
+                </div>
             ) : (
                 <div>
                     <div style={styles.value}>amps: {dataType2.currentAmps.toFixed(1)}</div>
@@ -152,8 +161,8 @@ const MotorDataBox = ({ motorTopicPath, label }) => {
             <button
                 style={styles.button}
                 onClick={handleResetButtonClick}
-                onMouseEnter={() => setIsHovered(true)}  // Set hover state to true
-                onMouseLeave={() => setIsHovered(false)}  // Reset hover state when mouse leaves
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
             >
                 Reset
             </button>
@@ -161,4 +170,4 @@ const MotorDataBox = ({ motorTopicPath, label }) => {
     );
 };
 
-export default MotorDataBox;
+export default Motor;

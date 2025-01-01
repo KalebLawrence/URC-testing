@@ -1,56 +1,164 @@
-import React from 'react';
-import MotorData from './components/MotorData/MotorData'
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
-const MotorDataList = () => {
-    // Array of motor data configurations
-    const drivebaseConfig = [
-        { label: 'front (L)', motorTopicPath: '/drivetrain/front_left' },
-        { label: 'front (R)', motorTopicPath: '/drivetrain/front_right' },
-        { label: 'back (L)', motorTopicPath: '/drivetrain/back_left' },
-        { label: 'back (R)', motorTopicPath: '/drivetrain/back_right' },
-    ];
+import NavBar from "./components/Misc/NavBar";
 
-    const manipulatorConfig = [
-        { label: 'rail', motorTopicPath: '/manipulator/linear_rail' },
-        { label: 'shoulder', motorTopicPath: '/manipulator/shoulder' },
-        { label: 'elbow', motorTopicPath: '/manipulator/elbow' },
-        { label: 'pitch', motorTopicPath: '/manipulator/wrist_pitch' },
-        { label: 'roll', motorTopicPath: '/manipulator/wrist_roll' },
-        { label: 'claw', motorTopicPath: '/manipulator/claw' },
-    ];
+import Motor from "./components/Misc/Motor";
+import CmdVelJoystick from "./components/Misc/CmdVelJoystick";
+import Communication from "./components/Misc/Communication"
 
-    return (
-        <div style={{
-            width: '205px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            margin: '5px',
-            position: 'absolute',   // Place it at the far right
-            right: '0',             // Align it to the right side of the screen
-        }}>
-            {/* Drivebase Group */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                {drivebaseConfig.map((config, index) => (
-                    <MotorData 
-                        key={index} 
-                        label={config.label} 
-                        motorTopicPath={config.motorTopicPath} 
-                    />
-                ))}
-            </div>
+import Cameras from "./components/Cameras/Cameras"
+import MapPage from "./components/Map/Map"
 
-            {/* Manipulator Group */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                {manipulatorConfig.map((config, index) => (
-                    <MotorData 
-                        key={index} 
-                        label={config.label} 
-                        motorTopicPath={config.motorTopicPath} 
-                    />
-                ))}
-            </div>
-        </div>
-    );
+const styles = {
+    container: {
+      display: "flex",
+      height: "100vh",
+    },
+    leftSidebar: {
+      width: "2%",
+      backgroundColor: "gray",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "space-between",
+    },
+    content: {
+      flex: 1,
+      backgroundColor: "#ffffff",
+      padding: "5px",
+    },
+    rightSidebar: {
+      backgroundColor: "lightgray",
+      display: "flex",
+      flexDirection: "column",
+      padding: "5px",
+      color: "#ffffff",
+    },
+    motorColumnsContainer: {
+      display: "flex",
+      justifyContent: "space-between",
+      gap: "5px",
+    },
+    motorColumn: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "5px",
+    },
+    message: {
+      textAlign: "center",
+      marginTop: "5px",
+      fontSize: "16px",
+      backgroundColor: 'gray',
+    },
+    joystickContainer: {
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        paddingTop: '50px',
+        paddingBottom: '50px',
+        backgroundColor: 'gray',
+        marginTop: "5px",
+        flexDirection: "column",
+    },
+    commBox: {
+      marginTop: "5px",
+      marginBottom: '5px',
+    },
+    rightMotorColumnLabel: {
+      color: 'gray',
+    },
+    cameraGroup: {
+      height: '100%',
+      width: '100%',
+    },
+    MapGroup: {
+      display: "flex",
+      justifyContent: "center",
+    }
 };
 
-export default MotorDataList;
+const drivebaseConfig = [
+  { label: "front (L)", motorTopicPath: "/drivetrain/front_left" },
+  { label: "front (R)", motorTopicPath: "/drivetrain/front_right" },
+  { label: "back (L)", motorTopicPath: "/drivetrain/back_left" },
+  { label: "back (R)", motorTopicPath: "/drivetrain/back_right" },
+];
+
+const manipulatorConfig = [
+  { label: "rail", motorTopicPath: "/manipulator/linear_rail" },
+  { label: "shoulder", motorTopicPath: "/manipulator/shoulder" },
+  { label: "elbow", motorTopicPath: "/manipulator/elbow" },
+  { label: "pitch", motorTopicPath: "/manipulator/wrist_pitch" },
+  { label: "roll", motorTopicPath: "/manipulator/wrist_roll" },
+  { label: "claw", motorTopicPath: "/manipulator/claw" },
+];
+
+const App = () => {
+  return (
+    <Router>
+      <div style={styles.container}>
+        <div style={styles.leftSidebar}>
+          <NavBar />
+        </div>
+        <div style={styles.content}>
+          <Routes>
+            <Route path="/" element={
+
+           <div></div>
+            } />
+            <Route path="/Cameras" element={
+              
+              <div style={styles.cameraGroup}>
+                <Cameras label="Camera Feed" url="ws://127.0.0.1:8080" />
+              </div>
+              
+              }/>
+            <Route path="/Map" element={
+
+              <div style={styles.MapGroup}>
+                <MapPage/>
+              </div>
+
+              } />
+            <Route path="/Science" element={<div>Science </div>} />
+            <Route path="/Manipulator" element={<div>Manipulator </div>} />
+          </Routes>
+        </div>
+        <div style={styles.rightSidebar}>
+          <div style={styles.motorColumnsContainer}>
+            <div style={styles.motorColumn}>
+              <div style={styles.rightMotorColumnLabel}>Drivebase</div> 
+              {drivebaseConfig.map((config, index) => (
+                <Motor
+                  key={index}
+                  label={config.label}
+                  motorTopicPath={config.motorTopicPath}
+                />
+              ))}
+            </div>
+            <div style={styles.motorColumn}>
+              <div style={styles.rightMotorColumnLabel}>Manipulator</div> 
+              {manipulatorConfig.map((config, index) => (
+                <Motor
+                  key={index}
+                  label={config.label}
+                  motorTopicPath={config.motorTopicPath}
+                />
+              ))}
+            </div>
+          </div>
+
+            
+            <div style={styles.commBox}>
+              <Communication></Communication>
+
+            </div>
+            <CmdVelJoystick timerDelay={2000} topicPath={'/cmd_vel'}></CmdVelJoystick>
+
+        </div>
+      </div>
+    </Router>
+  );
+};
+
+export default App;

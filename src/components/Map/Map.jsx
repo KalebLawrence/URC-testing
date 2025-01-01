@@ -45,11 +45,11 @@ const MapPage = () => {
         <Map
         mapboxAccessToken="pk.eyJ1IjoiY29ubm9yaGVyZnVydGh3dnUiLCJhIjoiY20zb3FhdDVoMDY2NzJ4b3BqZTlpMDVsZiJ9.gPxVivesQVZO96lGvdQCCQ"
         initialViewState={{
-            longitude: -122.4,
-            latitude: 37.8,
-            zoom: 14
+            longitude: -110.7916846144491,
+            latitude: 38.406379360537635,
+            zoom: 15
         }}
-        style={{width: 600, height: 400}}    
+        style={{width: 500, height: 500}}    
         mapStyle="mapbox://styles/mapbox/standard-satellite"
         onClick = {addMarker}
         onLoad = {() => setIsLoaded(true)}>

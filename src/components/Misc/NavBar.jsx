@@ -5,33 +5,40 @@ const NavBar = () => {
   const styles = {
     navbar: {
       height: '100%',
-      width: '100%',
-      backgroundColor: '#CCC',
+      width: '105%',
       display: 'flex',
-      justifyContent: 'space-between',
+      flexDirection: 'column',
+      alignItems: 'center',
+      border: 'none',
+      color: 'white',
+
     },
     NavLink: {
-      fontSize: 16,
-      color: '#000',
-      flex: 1,
+      color: 'white',
+      fontSize: '16px',
+      width: '100%', 
       height: '100%',
       textDecoration: 'none',
-      backgroundColor: '#BBB',
       display: 'flex',
       justifyContent: 'center',
       alignItems: 'center',
       transition: 'background-color 0.3s ease',
+      writingMode: 'vertical-rl',
+      transform: 'rotate(180deg)',
     },
     NavLinkActive: {
-      fontWeight: 'bold', // Active link styling
+      color: 'white',
+
     },
   };
 
   const handleMouseEnter = (e) => {
-    e.currentTarget.style.backgroundColor = '#888';
+    e.currentTarget.style.backgroundColor = 'white';
+    e.currentTarget.style.color = 'gray'
   };
   const handleMouseLeave = (e) => {
-    e.currentTarget.style.backgroundColor = '#BBB';
+    e.currentTarget.style.backgroundColor = 'gray';
+    e.currentTarget.style.color = 'white'
   };
 
   return (

@@ -9,7 +9,7 @@
 ### Features
 - [ ] Data & All Tabs
   - [x] current and voltage for all motors
-  - [ ] communication state - delay, signal strength
+  - [x] communication state - delay, signal strength
   - [x] graph any numbered topic
   - [ ] map view
     - [ ] place and save gps location
@@ -30,8 +30,7 @@
   - [ ] Drill controls
   - [ ] Scoop controls
 - [ ] Misc
-  - [ ] swap uart/can link
-  - [ ] individual device restart
+  - [x] individual device restart
 
 ## Startup:
 
