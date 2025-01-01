@@ -1,51 +1,88 @@
 # ros2-rover-gui
 
-## To Do
-
-### Layouts
-  - [ ] Tabs
-  - [ ] Drag and drop windows with saveable configurations
-
-### Features
-- [ ] Data & All Tabs
-  - [x] current and voltage for all motors
-  - [x] communication state - delay, signal strength
-  - [x] graph any numbered topic
-  - [ ] map view
-    - [ ] place and save gps location
-    - [ ] see current gps location
-    - [ ] show camera FOV overlayed and translucent on map
-- [x] Cameras
-  - [x] save images
-  - [x] swap camera
-  - [ ] set resolution
-- [ ] Autonomy
-  - [ ] add points w/ meta data, autogenerate generate long path, as google-mapish as possible
-  - [ ] success state
-- [ ] Manipulator
-  - [ ] visualize manipulator using urdf and react three fiber
-  - [ ] autonomy mode - click, plan, show, execute
-- [ ] Science
-  - [ ] Graph and save spectrometry data
-  - [ ] Drill controls
-  - [ ] Scoop controls
-- [ ] Misc
-  - [x] individual device restart
+## Current State:
+![image](image.png)
 
 ## Startup:
-
 ```bash
+# starting ros websocket with custom messages
+cd <ros_workspace>
+source install/setup.bash
 ros2 launch rosbridge_server rosbridge_websocket_launch.xml 
 ```
 
 ```bash
-./start_gui.bash
+# starting gui webserver
+cd ros2-rover-gui
+npm start
 ```
 
-## Current State:
-![image](image.png)
+for cameras:
 
-## Notes:
-- Need to source custom message types in the terminal where the rosbridge is started
-- There is a spare /rail instead of /linear_rail somewhere in manipulator launch file
+```bash
+# start udp to websocket server
+cd ros2-rover-gui
+node src/components/Cameras/udp_to_ws.jsx
+```
 
+```bash
+# start test camera udp server
+cd ros2-rover-gui
+python3 src/components/Cameras/test_webcam.py
+```
+
+## To Do
+
+### Features
+- Layouts
+  - [x] Tabs
+  - [ ] Drag and drop windows with saveable configurations
+- Data and all tabs
+  - [x] current and voltage for all motors
+  - [x] communication state - delay, signal strength
+  - [x] individual device restart
+  - [ ] graph any numbered topic
+  - [ ] map view with camera FOVs, add gps points
+- Cameras
+  - [x] save images
+  - [x] swap camera
+  - [ ] set resolution
+- Autonomy
+  - [x] add points
+  - [ ] add points with meta data
+  - [ ] autogenerate generate long path
+  - [ ] as google-mapish as possible
+  - [ ] success state
+- Manipulator
+  - [ ] visualize manipulator using urdf, three fiber
+  - [ ] autonomy mode - click, plan, show, execute
+- Science
+  - Soil collection
+    - [ ] Linear rails
+      - raise/lower 
+      - visualize position
+    - [ ] Spinning soil collectors
+      - dynamixel
+      - speed, direction, on/off
+      - visualizing position
+      - move to home position
+    - [ ] Peristaltic pumps
+      - dynamixel
+      - directiom, speed, visualization
+      - start/stop
+  - Lab
+    - [ ] Carousel
+      - Rotate to indices
+      - Pump chemical agents
+    - [ ] Spectrometry
+      - Collect data
+      - Graph data 
+      - Save data
+  - Drill soil collection
+    - [ ] Linear rails
+      - raise/lower 
+      - visualize position
+    - [ ] Drill 
+      - speed
+      - direction
+      - start/stop
