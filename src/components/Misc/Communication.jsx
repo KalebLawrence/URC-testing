@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import ROSLIB from 'roslib';
 
+const ros = new ROSLIB.Ros({
+  url: 'ws://localhost:9090',
+});
+
 const Communication = () => {
   const [delay, setDelay] = useState(0.0);
   const [packetLoss, setPacketLoss] = useState(0.0);
@@ -8,9 +12,7 @@ const Communication = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const ros = new ROSLIB.Ros({
-      url: 'ws://localhost:9090',
-    });
+
 
     ros.on('connection', () => {
       console.log('Connected to ROS');
@@ -59,7 +61,6 @@ const Communication = () => {
       delayTopic.unsubscribe();
       packetLossTopic.unsubscribe();
       signalStrengthTopic.unsubscribe();
-      ros.close();
     };
   }, []);
 
@@ -83,7 +84,7 @@ const Communication = () => {
         <div style={styles.text}>
           <div>delay: {delay.toFixed(2)} ms</div>
           <div>packet loss: {packetLoss.toFixed(2)} %</div>
-          <div>signal strength: {signalStrength.toFixed(2)} dBm</div>
+          <div>signal strength: {signalStrength.toFixed(2)} dB</div>
         </div>
     </div>
   );

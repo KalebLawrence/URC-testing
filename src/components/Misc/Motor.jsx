@@ -1,5 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ROSLIB from 'roslib';
+
+const ros = new ROSLIB.Ros({
+    url: 'ws://localhost:9090',
+});
 
 const Motor = ({ motorTopicPath, label }) => {
     const [dataType1, setDataType1] = useState({
@@ -18,15 +22,19 @@ const Motor = ({ motorTopicPath, label }) => {
     const [isClicked, setIsClicked] = useState(false);
     const [countdown, setCountdown] = useState(null);
 
-    const status1Topic =`${motorTopicPath}/rcvd/status1`;
+    const countdownTimerRef = useRef(null);
+
+    const status1Topic = `${motorTopicPath}/rcvd/status1`;
     const status2Topic = `${motorTopicPath}/rcvd/status2`;
     const resetTopic = `${motorTopicPath}/send/reset`;
 
-    const ros = new ROSLIB.Ros({
-        url: 'ws://localhost:9090',
-    });
-
     const handleResetButtonClick = () => {
+        // Clear any existing countdown timer
+        if (countdownTimerRef.current) {
+            clearInterval(countdownTimerRef.current);
+            countdownTimerRef.current = null;
+        }
+
         const resetPub = new ROSLIB.Topic({
             ros: ros,
             name: resetTopic,
@@ -39,10 +47,12 @@ const Motor = ({ motorTopicPath, label }) => {
         setIsClicked(true);
         setCountdown(1);
 
-        const countdownTimer = setInterval(() => {
+        // Start a new countdown timer
+        countdownTimerRef.current = setInterval(() => {
             setCountdown((prev) => {
                 if (prev === 1) {
-                    clearInterval(countdownTimer);
+                    clearInterval(countdownTimerRef.current);
+                    countdownTimerRef.current = null;
                     setIsClicked(false);
                     return null;
                 }
@@ -70,7 +80,6 @@ const Motor = ({ motorTopicPath, label }) => {
 
         ros.on('close', () => {
             console.warn("ROS WebSocket connection closed.");
-            // setError("loading");
         });
 
         const topic1Sub = new ROSLIB.Topic({
@@ -103,7 +112,6 @@ const Motor = ({ motorTopicPath, label }) => {
         return () => {
             topic1Sub.unsubscribe();
             topic2Sub.unsubscribe();
-            ros.close();
         };
     }, [status1Topic, status2Topic]);
 

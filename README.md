@@ -43,6 +43,7 @@ python3 src/components/Cameras/test_webcam.py
   - [x] individual device restart
   - [ ] graph any numbered topic
   - [ ] map view with camera FOVs, add gps points
+  - [ ] color scale for text on motors
 - Cameras
   - [x] save images
   - [x] swap camera
@@ -78,11 +79,12 @@ python3 src/components/Cameras/test_webcam.py
       - Collect data
       - Graph data 
       - Save data
+      - bulb on and off
   - Drill soil collection
     - [ ] Linear rails
       - raise/lower 
       - visualize position
-    - [ ] Drill 
+    - [ ] Drill
       - speed
       - direction
       - start/stop
