@@ -94,6 +94,34 @@ const manipulatorConfig = [
   { label: "claw", motorTopicPath: "/manipulator/claw" },
 ];
 
+const graphingTopicMetadata = [
+  {
+    name: '/topic1',
+    color: 'blue',
+    messageType: 'std_msgs/Float32',
+    messageElement: 'data',
+    label: 'float32',
+    points: [],
+  },
+  {
+    name: '/topic2',
+    color: 'green',
+    messageType: 'geometry_msgs/Vector3',
+    messageElement: 'x',
+    label: 'vector3x',
+    points: [],
+  },
+  {
+    name: '/topic3',
+    color: 'orange',
+    messageType: 'nav_msgs/Odometry',
+    messageElement: 'pose.pose.orientation.x',
+    label: 'roll angle',
+    points: [],
+  }
+];
+
+
 const App = () => {
   return (
     <Router>
@@ -106,14 +134,7 @@ const App = () => {
             <Route path="/" element={
 
            <div>
-              <RosCanvasGraph 
-                topics={['/topic1', '/topic2', '/topic3']} 
-                colors={['blue', 'green', 'orange']} 
-                messageTypes={['std_msgs/Float32', 'std_msgs/Float32', 'std_msgs/Float32']}
-                messageElements={['data', 'data', 'data']} 
-              />
-
-
+              <RosCanvasGraph topicData={graphingTopicMetadata}/>
             </div>
             } />
             <Route path="/Cameras" element={
@@ -163,7 +184,7 @@ const App = () => {
               <Communication></Communication>
             </div>
 
-            <CmdVelJoystick timerDelay={1000} topicPath={'/cmd_vel'}></CmdVelJoystick>
+            {/* <CmdVelJoystick timerDelay={1000} topicPath={'/cmd_vel'}></CmdVelJoystick> */}
 
         </div>
       </div>
