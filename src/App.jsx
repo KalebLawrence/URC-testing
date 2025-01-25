@@ -113,7 +113,7 @@ const graphingTopicMetadata = [
   },
   {
     name: '/topic3',
-    color: 'orange',
+    color: 'red',
     messageType: 'nav_msgs/Odometry',
     messageElement: 'pose.pose.orientation.x',
     label: 'roll angle',

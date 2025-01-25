@@ -1,28 +1,32 @@
 // Add:
 // Screenshots every full period of data for canvas
 // Checkboxes
-// show relative timestamp for data 
-// add customization for update rate for super slow topics (<1 hz pub rate)
 
 import React, { useEffect, useRef, useState } from 'react';
 import ROSLIB from 'roslib';
 
-const dataPoints = 5
-const updateFrequencyHz = 1
+const depthShownSeconds = 30;
+const updateFrequencyHz = 2;
+const dataPoints = updateFrequencyHz * depthShownSeconds;
 
 const rosInstance = new ROSLIB.Ros({
-  url: 'ws://localhost:9090'
+  url: 'ws://localhost:9090',
 });
 
-const RosCanvasGraph = ({
-  topicData,
-}) => {
+const RosCanvasGraph = ({ topicData }) => {
   const canvasRef = useRef(null);
-  const [topics, setTopics] = useState(topicData);
+  const [topics, setTopics] = useState(
+    topicData.map(topic => ({
+      ...topic,
+      points: [],
+      timestamps: [],
+    }))
+  );
   const [hoverInfo, setHoverInfo] = useState(null);
   const [yMin, setYMin] = useState(0);
   const [yMax, setYMax] = useState(1);
   const [cursorPos, setCursorPos] = useState({ x: null, y: null });
+  const startTime = Date.now();
 
   const subscriptions = useRef([]);
 
@@ -32,7 +36,7 @@ const RosCanvasGraph = ({
       const rosTopic = new ROSLIB.Topic({
         ros: rosInstance,
         name: topic.name,
-        messageType: topic.messageType
+        messageType: topic.messageType,
       });
 
       rosTopic.subscribe((message) => {
@@ -42,7 +46,10 @@ const RosCanvasGraph = ({
         setTopics(prev =>
           prev.map(t =>
             t.name === topic.name
-              ? { ...t, lastValue: value }
+              ? { 
+                  ...t, 
+                  lastValue: value,
+                }
               : t
           )
         );
@@ -63,18 +70,32 @@ const RosCanvasGraph = ({
       setTopics(prev =>
         prev.map(topic => {
           const newPoints = [...topic.points];
+          const newTimestamps = [...topic.timestamps];
 
-          if (newPoints.length >= dataPoints) newPoints.shift();
+          if (newPoints.length >= dataPoints) {
+            newPoints.shift();
+            newTimestamps.shift();
+          }
+
           newPoints.push(topic.lastValue);
-
+          const now = new Date();
+          const hours = now.getHours().toString().padStart(2, '0');
+          const minutes = now.getMinutes().toString().padStart(2, '0');
+          const seconds = now.getSeconds().toString().padStart(2, '0');
+          const milliseconds = Math.floor(now.getMilliseconds() / 10);
+          
+          newTimestamps.push(`${hours}:${minutes}:${seconds}.${milliseconds}`);
+          
+          
           return {
             ...topic,
             points: newPoints,
-            lastValue: null
+            timestamps: newTimestamps,
+            lastValue: null,
           };
         })
       );
-    }, 1000/updateFrequencyHz);
+    }, 1000 / updateFrequencyHz);
 
     return () => clearInterval(interval);
   }, []);
@@ -115,26 +136,27 @@ const RosCanvasGraph = ({
   useEffect(() => {
     if (cursorPos.x !== null) {
       const canvas = canvasRef.current;
-      const rect = canvas.getBoundingClientRect();
-      const x = cursorPos.x;
-      const y = cursorPos.y;
-  
       const width = canvas.width;
-      const index = Math.floor((x / width) * (dataPoints-1));
-  
+
+      const index = Math.round((cursorPos.x / width) * (dataPoints - 1));
+      const clampedIndex = Math.max(0, Math.min(index, dataPoints - 1));
+
+      const snappedX = (clampedIndex / (dataPoints - 1)) * width;
+
       const hoveredTopics = topics.map(topic => ({
         name: topic.name,
-        label: topic.label,  // Include the custom label
-        value: topic.points[index] !== undefined ? topic.points[index] : null,
-        color: topic.color
+        label: topic.label,
+        value: topic.points[clampedIndex] !== undefined ? topic.points[clampedIndex] : null,
+        timestamp: topic.timestamps[clampedIndex] || 'N/A',
+        color: topic.color,
       }));
 
       const sortedHoveredTopics = hoveredTopics.sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
 
       setHoverInfo({
-        x,
-        y,
-        topics: sortedHoveredTopics
+        x: snappedX,
+        y: cursorPos.y,
+        topics: sortedHoveredTopics,
       });
     } else {
       setHoverInfo(null);
@@ -158,13 +180,13 @@ const RosCanvasGraph = ({
         let lastValidPoint = null;
 
         topic.points.forEach((point, index) => {
-          const x = (index / (dataPoints-1)) * width;
+          const x = (index / (dataPoints - 1)) * width;
 
           if (point !== null) {
             const scaledY = height - ((point - yMin) / (yMax - yMin)) * height;
 
             if (lastValidPoint !== null) {
-              const lastX = ((index - 1) / (dataPoints-1)) * width;
+              const lastX = ((index - 1) / (dataPoints - 1)) * width;
               const lastScaledY = height - ((lastValidPoint - yMin) / (yMax - yMin)) * height;
 
               ctx.moveTo(lastX, lastScaledY);
@@ -184,41 +206,55 @@ const RosCanvasGraph = ({
         ctx.beginPath();
         ctx.moveTo(hoverInfo.x, 0);
         ctx.lineTo(hoverInfo.x, canvas.height);
-        ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
         ctx.stroke();
       }
     }
   }, [topics, yMin, yMax, hoverInfo]);
 
+  const styles = {
+    container: {
+        display: 'flex',
+        width: '200px',
+        color: 'white',
+        
+    },
+  };
+
   return (
-    <div style={{ position: 'relative' }}>
+    <div style={styles.container}>
       <canvas
         ref={canvasRef}
-        width="520"
-        height="320"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
+        width={400}
+        height={100}
+
       />
       {hoverInfo && (
         <div
           style={{
             position: 'absolute',
-            left: `${hoverInfo.x + 10}px`,
-            top: `${hoverInfo.y - 50}px`,
+            left: `${hoverInfo.x + 45}px`,
+            top: `${hoverInfo.y - 45}px`,
             background: 'white',
             border: '1px solid black',
             padding: '5px',
-            pointerEvents: 'none'
+            pointerEvents: 'none',
+            fontSize: '10px',
+            width: '80px',
+            height: '60px',
+
           }}
         >
           {hoverInfo.topics.map(topic => (
-            <div
-              key={topic.name}
-              style={{ color: topic.color }}
-            >
+            <div key={topic.name} style={{ color: topic.color }}>
               {topic.label}: {topic.value !== null ? topic.value.toFixed(2) : 'N/A'}
             </div>
           ))}
+          <div style={{ color: 'black', marginTop: '5px', textAlign: 'center' }}>
+            {hoverInfo.topics.length > 0 && hoverInfo.topics[0].timestamp} {/* Single timestamp at the bottom */}
+          </div>
         </div>
       )}
     </div>

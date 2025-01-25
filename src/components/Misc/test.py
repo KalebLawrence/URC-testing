@@ -19,18 +19,18 @@ class TestNode(Node):
         self.start_time = self.get_clock().now()
         self.create_timer(0.05, self.pub_top1)
         self.create_timer(0.10, self.pub_top2)
-        self.create_timer(0.25, self.pub_top3)
+        self.create_timer(0.20, self.pub_top3)
 
     def pub_top1(self):
-        value = random.gauss(150, 10)
+        value = random.gauss(150, 20)
         self.pub_topic1.publish(Float32(data=value))
 
     def pub_top2(self):
-        value = random.gauss(200, 10)
+        value = random.gauss(200, 20)
         self.pub_topic2.publish(Vector3(x=value))
 
     def pub_top3(self):
-        value = random.gauss(20, 10)
+        value = random.gauss(20, 20)
         odom = Odometry()
         odom.pose.pose.orientation.x = value
         self.pub_topic3.publish(odom)
