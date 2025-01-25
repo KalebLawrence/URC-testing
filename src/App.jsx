@@ -118,6 +118,30 @@ const graphingTopicMetadata = [
     messageElement: 'pose.pose.orientation.x',
     label: 'roll angle',
     points: [],
+  },
+  {
+    name: '/topic4',
+    color: 'cyan',
+    messageType: 'std_msgs/Float32',
+    messageElement: 'data',
+    label: 'topic4',
+    points: [],
+  },
+  {
+    name: '/topic5',
+    color: 'purple',
+    messageType: 'std_msgs/Float32',
+    messageElement: 'data',
+    label: 'topic5',
+    points: [],
+  },
+  {
+    name: '/topic6',
+    color: 'yellow',
+    messageType: 'std_msgs/Float32',
+    messageElement: 'data',
+    label: 'topic6',
+    points: [],
   }
 ];
 
@@ -135,6 +159,7 @@ const App = () => {
 
            <div>
               <RosCanvasGraph topicData={graphingTopicMetadata}/>
+
             </div>
             } />
             <Route path="/Cameras" element={

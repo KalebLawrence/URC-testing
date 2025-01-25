@@ -1,7 +1,3 @@
-// Add:
-// Screenshots every full period of data for canvas
-// Checkboxes
-
 import React, { useEffect, useRef, useState } from 'react';
 import ROSLIB from 'roslib';
 
@@ -20,6 +16,7 @@ const RosCanvasGraph = ({ topicData }) => {
       ...topic,
       points: [],
       timestamps: [],
+      visible: true,  // Added visibility state
     }))
   );
   const [hoverInfo, setHoverInfo] = useState(null);
@@ -133,6 +130,14 @@ const RosCanvasGraph = ({ topicData }) => {
     setCursorPos({ x: null, y: null });
   };
 
+  const handleCheckboxChange = (index) => {
+    setTopics(prev =>
+      prev.map((topic, i) =>
+        i === index ? { ...topic, visible: !topic.visible } : topic
+      )
+    );
+  };
+
   useEffect(() => {
     if (cursorPos.x !== null) {
       const canvas = canvasRef.current;
@@ -174,6 +179,8 @@ const RosCanvasGraph = ({ topicData }) => {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       topics.forEach(topic => {
+        if (!topic.visible) return;  // Skip drawing the topic if it's not visible
+
         ctx.beginPath();
         ctx.strokeStyle = topic.color;
 
@@ -215,9 +222,20 @@ const RosCanvasGraph = ({ topicData }) => {
   const styles = {
     container: {
         display: 'flex',
-        width: '200px',
         color: 'white',
-        
+    },
+    checkboxContainer: {
+        marginLeft: '20px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'flex-start',
+        alignItems: 'flex-start',
+    },
+    checkboxLabel: (color) => ({
+        color: color,
+    }),
+    checkbox: {
+      accentColor: 'gray', // Set checkmark to gray when checked
     },
   };
 
@@ -229,7 +247,6 @@ const RosCanvasGraph = ({ topicData }) => {
         onMouseLeave={handleMouseLeave}
         width={400}
         height={100}
-
       />
       {hoverInfo && (
         <div
@@ -244,7 +261,6 @@ const RosCanvasGraph = ({ topicData }) => {
             fontSize: '10px',
             width: '80px',
             height: '60px',
-
           }}
         >
           {hoverInfo.topics.map(topic => (
@@ -253,10 +269,23 @@ const RosCanvasGraph = ({ topicData }) => {
             </div>
           ))}
           <div style={{ color: 'black', marginTop: '5px', textAlign: 'center' }}>
-            {hoverInfo.topics.length > 0 && hoverInfo.topics[0].timestamp} {/* Single timestamp at the bottom */}
+            {hoverInfo.topics.length > 0 && hoverInfo.topics[0].timestamp}
           </div>
         </div>
       )}
+      <div style={styles.checkboxContainer}>
+        {topics.map((topic, index) => (
+          <label key={topic.name} style={styles.checkboxLabel(topic.color)}>
+            <input
+              type="checkbox"
+              checked={topic.visible}
+              onChange={() => handleCheckboxChange(index)}
+              style={styles.checkbox}
+            />
+            {topic.label}
+          </label>
+        ))}
+      </div>
     </div>
   );
 };
