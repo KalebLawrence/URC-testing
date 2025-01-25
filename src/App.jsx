@@ -5,7 +5,7 @@ import NavBar from "./components/Misc/NavBar";
 
 import Motor from "./components/Misc/Motor";
 import CmdVelJoystick from "./components/Misc/CmdVelJoystick";
-import Communication from "./components/Misc/Communication"
+import Communication from "./components/Misc/Diagnostics"
 
 import Cameras from "./components/Cameras/Cameras"
 import MapPage from "./components/Map/Map"
@@ -60,7 +60,7 @@ const styles = {
         marginTop: "5px",
         flexDirection: "column",
     },
-    commBox: {
+    diagnostics: {
       marginTop: "5px",
       marginBottom: '5px',
     },
@@ -149,11 +149,11 @@ const App = () => {
           </div>
 
             
-            <div style={styles.commBox}>
+            <div style={styles.diagnostics}>
               <Communication></Communication>
-
             </div>
-            <CmdVelJoystick timerDelay={2000} topicPath={'/cmd_vel'}></CmdVelJoystick>
+
+            {/* <CmdVelJoystick timerDelay={1000} topicPath={'/cmd_vel'}></CmdVelJoystick> */}
 
         </div>
       </div>

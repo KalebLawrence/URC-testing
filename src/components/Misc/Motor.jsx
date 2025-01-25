@@ -47,7 +47,6 @@ const Motor = ({ motorTopicPath, label }) => {
         setIsClicked(true);
         setCountdown(1);
 
-        // Start a new countdown timer
         countdownTimerRef.current = setInterval(() => {
             setCountdown((prev) => {
                 if (prev === 1) {
@@ -126,14 +125,19 @@ const Motor = ({ motorTopicPath, label }) => {
             height: '100px',
             justifyContent: 'space-between',
             alignItems: 'center',
+            fontFamily: 'sans-serif',
         },
         label: {
             marginTop: '4px',
             fontSize: '14px',
+            fontFamily: 'Roboto',
+
         },
         value: {
             margin: '2px',
             textAlign: 'center',
+            fontFamily: 'sans-serif',
+
         },
         button: {
             backgroundColor: isHovered ? '#df0000' : '#ff0000',
@@ -147,6 +151,8 @@ const Motor = ({ motorTopicPath, label }) => {
             alignItems: 'center',
             marginBottom: '4px',
             transition: 'background-color 0.3s ease',
+            fontFamily: 'sans-serif',
+
         },
     };
 
