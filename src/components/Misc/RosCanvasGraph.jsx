@@ -1,3 +1,9 @@
+// Add:
+// Screenshots every full period of data for canvas
+// Checkboxes
+// show relative timestamp for data 
+// add customization for update rate for super slow topics (<1 hz pub rate)
+
 import React, { useEffect, useRef, useState } from 'react';
 import ROSLIB from 'roslib';
 
