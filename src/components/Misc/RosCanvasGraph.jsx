@@ -7,6 +7,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ROSLIB from 'roslib';
 
+const dataPoints = 5
+const updateFrequencyHz = 1
+
 const rosInstance = new ROSLIB.Ros({
   url: 'ws://localhost:9090'
 });
@@ -53,7 +56,7 @@ const RosCanvasGraph = ({
     return () => {
       subscriptions.current.forEach(sub => sub.unsubscribe());
     };
-  }, [topics]);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -61,7 +64,7 @@ const RosCanvasGraph = ({
         prev.map(topic => {
           const newPoints = [...topic.points];
 
-          if (newPoints.length >= 100) newPoints.shift();
+          if (newPoints.length >= dataPoints) newPoints.shift();
           newPoints.push(topic.lastValue);
 
           return {
@@ -71,7 +74,7 @@ const RosCanvasGraph = ({
           };
         })
       );
-    }, 1000);
+    }, 1000/updateFrequencyHz);
 
     return () => clearInterval(interval);
   }, []);
@@ -116,8 +119,8 @@ const RosCanvasGraph = ({
       const x = cursorPos.x;
       const y = cursorPos.y;
   
-      const width = canvas.width - 10;
-      const index = Math.floor((x / width) * 100);
+      const width = canvas.width;
+      const index = Math.floor((x / width) * (dataPoints-1));
   
       const hoveredTopics = topics.map(topic => ({
         name: topic.name,
@@ -142,8 +145,8 @@ const RosCanvasGraph = ({
     if (canvasRef.current) {
       const canvas = canvasRef.current;
       const ctx = canvas.getContext('2d');
-      const width = canvas.width - 10;
-      const height = canvas.height - 10;
+      const width = canvas.width;
+      const height = canvas.height;
 
       ctx.fillStyle = 'lightgray';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -155,14 +158,14 @@ const RosCanvasGraph = ({
         let lastValidPoint = null;
 
         topic.points.forEach((point, index) => {
-          const x = (index / 100) * width + 5;
+          const x = (index / (dataPoints-1)) * width;
 
           if (point !== null) {
-            const scaledY = height - ((point - yMin) / (yMax - yMin)) * height + 5;
+            const scaledY = height - ((point - yMin) / (yMax - yMin)) * height;
 
             if (lastValidPoint !== null) {
-              const lastX = ((index - 1) / 100) * width + 5;
-              const lastScaledY = height - ((lastValidPoint - yMin) / (yMax - yMin)) * height + 5;
+              const lastX = ((index - 1) / (dataPoints-1)) * width;
+              const lastScaledY = height - ((lastValidPoint - yMin) / (yMax - yMin)) * height;
 
               ctx.moveTo(lastX, lastScaledY);
               ctx.lineTo(x, scaledY);
