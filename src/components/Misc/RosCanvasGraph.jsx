@@ -12,29 +12,20 @@ const rosInstance = new ROSLIB.Ros({
 });
 
 const RosCanvasGraph = ({
-  topics,
-  colors,
-  messageTypes,
-  messageElements,
+  topicData,
 }) => {
   const canvasRef = useRef(null);
-  const [topicData, setTopicData] = useState(
-    topics.map((topic, index) => ({
-      name: topic,
-      color: colors[index],
-      messageType: messageTypes[index],
-      messageElement: messageElements[index],
-      points: [],
-      lastValue: null
-    }))
-  );
+  const [topics, setTopics] = useState(topicData);
   const [hoverInfo, setHoverInfo] = useState(null);
   const [yMin, setYMin] = useState(0);
   const [yMax, setYMax] = useState(1);
   const [cursorPos, setCursorPos] = useState({ x: null, y: null });
 
+  const subscriptions = useRef([]);
+
   useEffect(() => {
-    const subscriptions = topicData.map(topic => {
+    const parsedPath = topics.map(topic => topic.messageElement.split('.'));
+    const rosTopics = topics.map((topic, index) => {
       const rosTopic = new ROSLIB.Topic({
         ros: rosInstance,
         name: topic.name,
@@ -42,10 +33,13 @@ const RosCanvasGraph = ({
       });
 
       rosTopic.subscribe((message) => {
-        setTopicData(prev =>
+        const path = parsedPath[index];
+        const value = path.reduce((acc, key) => acc && acc[key], message);
+
+        setTopics(prev =>
           prev.map(t =>
             t.name === topic.name
-              ? { ...t, lastValue: message[topic.messageElement] }
+              ? { ...t, lastValue: value }
               : t
           )
         );
@@ -54,13 +48,16 @@ const RosCanvasGraph = ({
       return rosTopic;
     });
 
-    return () => subscriptions.forEach(sub => sub.unsubscribe());
-  }, [topicData]);
+    subscriptions.current = rosTopics;
 
-  // Synchronized update at 1 Hz
+    return () => {
+      subscriptions.current.forEach(sub => sub.unsubscribe());
+    };
+  }, [topics]);
+
   useEffect(() => {
     const interval = setInterval(() => {
-      setTopicData(prev =>
+      setTopics(prev =>
         prev.map(topic => {
           const newPoints = [...topic.points];
 
@@ -80,7 +77,7 @@ const RosCanvasGraph = ({
   }, []);
 
   useEffect(() => {
-    const allPoints = topicData.flatMap(topic =>
+    const allPoints = topics.flatMap(topic =>
       topic.points.filter(p => p !== null)
     );
 
@@ -91,7 +88,7 @@ const RosCanvasGraph = ({
       setYMax(maxValue + Math.abs(maxValue - minValue) * 0.1);
       setYMin(minValue - Math.abs(maxValue - minValue) * 0.1);
     }
-  }, [topicData]);
+  }, [topics]);
 
   const handleMouseMove = (event) => {
     if (!canvasRef.current) return;
@@ -122,13 +119,13 @@ const RosCanvasGraph = ({
       const width = canvas.width - 10;
       const index = Math.floor((x / width) * 100);
   
-      const hoveredTopics = topicData.map(topic => ({
+      const hoveredTopics = topics.map(topic => ({
         name: topic.name,
+        label: topic.label,  // Include the custom label
         value: topic.points[index] !== undefined ? topic.points[index] : null,
         color: topic.color
       }));
 
-      // Sort topics by value (descending order)
       const sortedHoveredTopics = hoveredTopics.sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
 
       setHoverInfo({
@@ -139,8 +136,7 @@ const RosCanvasGraph = ({
     } else {
       setHoverInfo(null);
     }
-  }, [cursorPos, topicData]);
-  
+  }, [cursorPos, topics]);
 
   useEffect(() => {
     if (canvasRef.current) {
@@ -152,7 +148,7 @@ const RosCanvasGraph = ({
       ctx.fillStyle = 'lightgray';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      topicData.forEach(topic => {
+      topics.forEach(topic => {
         ctx.beginPath();
         ctx.strokeStyle = topic.color;
 
@@ -189,7 +185,7 @@ const RosCanvasGraph = ({
         ctx.stroke();
       }
     }
-  }, [topicData, yMin, yMax, hoverInfo]);
+  }, [topics, yMin, yMax, hoverInfo]);
 
   return (
     <div style={{ position: 'relative' }}>
@@ -212,18 +208,14 @@ const RosCanvasGraph = ({
             pointerEvents: 'none'
           }}
         >
-          {hoverInfo.topics.map(topic => {
-            return (
-              <div
-                key={topic.name}
-                style={{
-                  color: topic.color
-                }}
-              >
-                {topic.name}: {topic.value !== null ? topic.value.toFixed(2) : 'N/A'}
-              </div>
-            );
-          })}
+          {hoverInfo.topics.map(topic => (
+            <div
+              key={topic.name}
+              style={{ color: topic.color }}
+            >
+              {topic.label}: {topic.value !== null ? topic.value.toFixed(2) : 'N/A'}
+            </div>
+          ))}
         </div>
       )}
     </div>
