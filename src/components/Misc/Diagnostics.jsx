@@ -87,6 +87,7 @@ const Diagnostics = () => {
       backgroundColor: 'gray',
       color: 'white',
       padding: '2px',
+      fontFamily: 'sans-serif',
     },
     row: {
       display: 'flex',

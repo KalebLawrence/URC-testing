@@ -6,6 +6,7 @@ import NavBar from "./components/Misc/NavBar";
 import Motor from "./components/Misc/Motor";
 import CmdVelJoystick from "./components/Misc/CmdVelJoystick";
 import Communication from "./components/Misc/Diagnostics"
+import RosCanvasGraph from "./components/Misc/RosCanvasGraph"
 
 import Cameras from "./components/Cameras/Cameras"
 import MapPage from "./components/Map/Map"
@@ -104,7 +105,16 @@ const App = () => {
           <Routes>
             <Route path="/" element={
 
-           <div></div>
+           <div>
+              <RosCanvasGraph 
+                topics={['/topic1', '/topic2', '/topic3']} 
+                colors={['blue', 'green', 'orange']} 
+                messageTypes={['std_msgs/Float32', 'std_msgs/Float32', 'std_msgs/Float32']}
+                messageElements={['data', 'data', 'data']} 
+              />
+
+
+            </div>
             } />
             <Route path="/Cameras" element={
               
@@ -153,7 +163,7 @@ const App = () => {
               <Communication></Communication>
             </div>
 
-            {/* <CmdVelJoystick timerDelay={1000} topicPath={'/cmd_vel'}></CmdVelJoystick> */}
+            <CmdVelJoystick timerDelay={1000} topicPath={'/cmd_vel'}></CmdVelJoystick>
 
         </div>
       </div>

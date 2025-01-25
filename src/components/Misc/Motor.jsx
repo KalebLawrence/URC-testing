@@ -29,7 +29,6 @@ const Motor = ({ motorTopicPath, label }) => {
     const resetTopic = `${motorTopicPath}/send/reset`;
 
     const handleResetButtonClick = () => {
-        // Clear any existing countdown timer
         if (countdownTimerRef.current) {
             clearInterval(countdownTimerRef.current);
             countdownTimerRef.current = null;
@@ -46,6 +45,8 @@ const Motor = ({ motorTopicPath, label }) => {
 
         setIsClicked(true);
         setCountdown(1);
+
+        setIsHovered(false);
 
         countdownTimerRef.current = setInterval(() => {
             setCountdown((prev) => {
@@ -123,24 +124,29 @@ const Motor = ({ motorTopicPath, label }) => {
             fontSize: '16px',
             width: '100px',
             height: '100px',
-            justifyContent: 'space-between',
+            justifyContent: 'flex-start',
             alignItems: 'center',
             fontFamily: 'sans-serif',
         },
         label: {
             marginTop: '4px',
             fontSize: '14px',
-            fontFamily: 'Roboto',
-
+            fontFamily: 'sans-serif',
         },
         value: {
             margin: '2px',
             textAlign: 'center',
             fontFamily: 'sans-serif',
-
+        },
+        content: {
+            flexGrow: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
         },
         button: {
-            backgroundColor: isHovered ? '#df0000' : '#ff0000',
+            backgroundColor: isHovered ? '#b00000' : '#ff0000',
             color: 'white',
             border: 'none',
             cursor: 'pointer',
@@ -152,7 +158,6 @@ const Motor = ({ motorTopicPath, label }) => {
             marginBottom: '4px',
             transition: 'background-color 0.3s ease',
             fontFamily: 'sans-serif',
-
         },
     };
 
@@ -160,26 +165,30 @@ const Motor = ({ motorTopicPath, label }) => {
         <div style={styles.container}>
             {label && <div style={styles.label}>{label}</div>}
 
-            {countdown !== null ? (
-                <div>
-                    <div style={styles.value}>Resetting</div>
-                </div>
-            ) : (
-                <div>
-                    <div style={styles.value}>amps: {dataType2.currentAmps.toFixed(1)}</div>
-                    <div style={styles.value}>volts: {dataType1.voltageVolts.toFixed(1)}</div>
-                    <div style={styles.value}>temp: {dataType1.motorTemperatureC.toFixed(1)}</div>
-                </div>
-            )}
+            <div style={styles.content}>
+                {countdown !== null ? (
+                    <div>
+                        <div style={styles.value}>Resetting</div>
+                    </div>
+                ) : (
+                    <div>
+                        <div style={styles.value}>amps: {dataType2.currentAmps.toFixed(1)}</div>
+                        <div style={styles.value}>volts: {dataType1.voltageVolts.toFixed(1)}</div>
+                        <div style={styles.value}>temp: {dataType1.motorTemperatureC.toFixed(1)}</div>
+                    </div>
+                )}
+            </div>
 
-            <button
-                style={styles.button}
-                onClick={handleResetButtonClick}
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-            >
-                Reset
-            </button>
+            {countdown === null && (
+                <button
+                    style={styles.button}
+                    onClick={handleResetButtonClick}
+                    onMouseEnter={() => setIsHovered(true)}
+                    onMouseLeave={() => setIsHovered(false)}
+                >
+                    Reset
+                </button>
+            )}
         </div>
     );
 };
