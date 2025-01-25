@@ -3,6 +3,7 @@ import ROSLIB from 'roslib';
 
 const depthShownSeconds = 30;
 const updateFrequencyHz = 2;
+const sortHoverInfo = false;
 const dataPoints = updateFrequencyHz * depthShownSeconds;
 
 const rosInstance = new ROSLIB.Ros({
@@ -16,14 +17,13 @@ const RosCanvasGraph = ({ topicData }) => {
       ...topic,
       points: [],
       timestamps: [],
-      visible: true,  // Added visibility state
+      visible: true,
     }))
   );
   const [hoverInfo, setHoverInfo] = useState(null);
   const [yMin, setYMin] = useState(0);
   const [yMax, setYMax] = useState(1);
   const [cursorPos, setCursorPos] = useState({ x: null, y: null });
-  const startTime = Date.now();
 
   const subscriptions = useRef([]);
 
@@ -139,34 +139,41 @@ const RosCanvasGraph = ({ topicData }) => {
   };
 
   useEffect(() => {
-    if (cursorPos.x !== null) {
+    if (cursorPos.x !== null && canvasRef.current) {
       const canvas = canvasRef.current;
+      const rect = canvas.getBoundingClientRect();
       const width = canvas.width;
-
+  
       const index = Math.round((cursorPos.x / width) * (dataPoints - 1));
       const clampedIndex = Math.max(0, Math.min(index, dataPoints - 1));
-
+  
       const snappedX = (clampedIndex / (dataPoints - 1)) * width;
-
-      const hoveredTopics = topics.map(topic => ({
+  
+      let hoveredTopics = topics.map(topic => ({
         name: topic.name,
         label: topic.label,
         value: topic.points[clampedIndex] !== undefined ? topic.points[clampedIndex] : null,
         timestamp: topic.timestamps[clampedIndex] || 'N/A',
         color: topic.color,
       }));
-
-      const sortedHoveredTopics = hoveredTopics.sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
-
+  
+      if (sortHoverInfo) {
+        hoveredTopics = hoveredTopics.sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+      }  
+  
       setHoverInfo({
         x: snappedX,
         y: cursorPos.y,
-        topics: sortedHoveredTopics,
+        absoluteX: rect.left + snappedX / (canvas.width / rect.width),
+        absoluteY: rect.top + cursorPos.y / (canvas.height / rect.height),
+        topics: hoveredTopics,
       });
     } else {
       setHoverInfo(null);
     }
-  }, [cursorPos, topics]);
+  }, [cursorPos, topics, sortHoverInfo]);
+  
+  
 
   useEffect(() => {
     if (canvasRef.current) {
@@ -175,12 +182,11 @@ const RosCanvasGraph = ({ topicData }) => {
       const width = canvas.width;
       const height = canvas.height;
 
-      ctx.fillStyle = 'lightgray';
+      ctx.fillStyle = 'white';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       topics.forEach(topic => {
-        if (!topic.visible) return;  // Skip drawing the topic if it's not visible
-
+        if (!topic.visible) return;
         ctx.beginPath();
         ctx.strokeStyle = topic.color;
 
@@ -222,7 +228,7 @@ const RosCanvasGraph = ({ topicData }) => {
   const styles = {
     container: {
         display: 'flex',
-        color: 'white',
+        // color: 'white',
     },
     checkboxContainer: {
         marginLeft: '20px',
@@ -245,22 +251,22 @@ const RosCanvasGraph = ({ topicData }) => {
         ref={canvasRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        width={400}
-        height={100}
+        width={500}
+        height={300}
       />
       {hoverInfo && (
         <div
           style={{
             position: 'absolute',
-            left: `${hoverInfo.x + 45}px`,
-            top: `${hoverInfo.y - 45}px`,
+            left: `${hoverInfo.absoluteX}px`,
+            top: `${hoverInfo.absoluteY}px`,
             background: 'white',
             border: '1px solid black',
             padding: '5px',
             pointerEvents: 'none',
             fontSize: '10px',
             width: '80px',
-            height: '60px',
+            height: '160px',
           }}
         >
           {hoverInfo.topics.map(topic => (

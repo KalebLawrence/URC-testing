@@ -142,7 +142,55 @@ const graphingTopicMetadata = [
     messageElement: 'data',
     label: 'topic6',
     points: [],
-  }
+  },
+  {
+    name: '/topic7',
+    color: 'orange',
+    messageType: 'std_msgs/Float32',
+    messageElement: 'data',
+    label: 'topic7',
+    points: [],
+  },
+  {
+    name: '/topic8',
+    color: 'lightblue',
+    messageType: 'std_msgs/Float32',
+    messageElement: 'data',
+    label: 'topic8',
+    points: [],
+  },
+  {
+    name: '/topic9',
+    color: 'darkgreen',
+    messageType: 'std_msgs/Float32',
+    messageElement: 'data',
+    label: 'topic9',
+    points: [],
+  },
+  {
+    name: '/topic10',
+    color: 'lightgreen',
+    messageType: 'std_msgs/Float32',
+    messageElement: 'data',
+    label: 'topic10',
+    points: [],
+  },
+  {
+    name: '/topic11',
+    color: 'gray',
+    messageType: 'std_msgs/Float32',
+    messageElement: 'data',
+    label: 'topic11',
+    points: [],
+  },
+  {
+    name: '/topic12',
+    color: 'black',
+    messageType: 'std_msgs/Float32',
+    messageElement: 'data',
+    label: 'topic12',
+    points: [],
+  },
 ];
 
 
@@ -158,7 +206,11 @@ const App = () => {
             <Route path="/" element={
 
            <div>
-              <RosCanvasGraph topicData={graphingTopicMetadata}/>
+              {/* <RosCanvasGraph topicData={graphingTopicMetadata}/> */}
+
+              <div style={styles.diagnostics}>
+              <Communication></Communication>
+            </div>
 
             </div>
             } />
@@ -181,9 +233,11 @@ const App = () => {
           </Routes>
         </div>
         <div style={styles.rightSidebar}>
+        <RosCanvasGraph topicData={graphingTopicMetadata}/>
+{/* 
           <div style={styles.motorColumnsContainer}>
             <div style={styles.motorColumn}>
-              <div style={styles.rightMotorColumnLabel}>Drivebase</div> 
+              <div style={styles.rightMotorColumnLabel}>drivetrain</div> 
               {drivebaseConfig.map((config, index) => (
                 <Motor
                   key={index}
@@ -193,7 +247,7 @@ const App = () => {
               ))}
             </div>
             <div style={styles.motorColumn}>
-              <div style={styles.rightMotorColumnLabel}>Manipulator</div> 
+              <div style={styles.rightMotorColumnLabel}>manipulator</div> 
               {manipulatorConfig.map((config, index) => (
                 <Motor
                   key={index}
@@ -202,12 +256,10 @@ const App = () => {
                 />
               ))}
             </div>
-          </div>
+          </div> */}
 
             
-            <div style={styles.diagnostics}>
-              <Communication></Communication>
-            </div>
+
 
             <CmdVelJoystick timerDelay={1000} topicPath={'/cmd_vel'}></CmdVelJoystick>
 

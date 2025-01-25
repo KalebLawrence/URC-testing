@@ -119,7 +119,7 @@ const CmdVelJoystick = ({ timerDelay, topicPath }) => {
 
     const remainingTimeText = isJoystickEnabled
         ? ''
-        : `Press and hold for ${remainingTime.toFixed(1)}s for backup controls`;
+        : `Press and hold for ${remainingTime.toFixed(1)}s for backup drivetrain controls`;
 
     return (
         <div>
@@ -128,24 +128,26 @@ const CmdVelJoystick = ({ timerDelay, topicPath }) => {
                 onMouseUp={handleHoldEnd}
                 onMouseLeave={handleHoldEnd}
                 style={{
-                    backgroundColor: "gray",
+                    backgroundColor: "#dfd2ff",
+                    borderRadius: '80px',
                     padding: "30px",
-                    width: '90px',
-                    height: '90px',
+                    width: '80px',
+                    height: '80px',
                     cursor: "pointer",
                     textAlign: 'center',
-                    color: 'white',
-                    fontSize: '16px'
+                    color: '#a097b8',
+                    fontSize: '14px',
+                    justifyContent: 'center'
                 }}
             >
                 {isJoystickEnabled ? (
                     <div style={styles.joystickContainer}>
                         <Joystick
-                            size={90}
+                            size={80}
                             move={handleMove}
                             stop={handleStop}
-                            // baseColor='darkblue'
-                            // stickColor='blue'
+                            baseColor='#bdb3d9'
+                            stickColor='#a097b8'
 
                         />
                     </div>

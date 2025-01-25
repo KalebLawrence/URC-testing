@@ -121,16 +121,16 @@ const Motor = ({ motorTopicPath, label }) => {
             display: 'flex',
             color: 'white',
             flexDirection: 'column',
-            fontSize: '16px',
-            width: '100px',
-            height: '100px',
+            fontSize: '18px',
+            width: '120px',
+            height: '120px',
             justifyContent: 'flex-start',
             alignItems: 'center',
             fontFamily: 'sans-serif',
         },
         label: {
             marginTop: '4px',
-            fontSize: '14px',
+            fontSize: '18px',
             fontFamily: 'sans-serif',
         },
         value: {
@@ -141,8 +141,6 @@ const Motor = ({ motorTopicPath, label }) => {
         content: {
             flexGrow: 1,
             display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
             alignItems: 'center',
         },
         button: {
@@ -150,11 +148,12 @@ const Motor = ({ motorTopicPath, label }) => {
             color: 'white',
             border: 'none',
             cursor: 'pointer',
-            fontSize: '14px',
-            height: '16px',
-            width: '50px',
+            fontSize: '18px',
+            height: '20px',
+            width: '70px',
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'center',
             marginBottom: '4px',
             transition: 'background-color 0.3s ease',
             fontFamily: 'sans-serif',
@@ -186,7 +185,7 @@ const Motor = ({ motorTopicPath, label }) => {
                     onMouseEnter={() => setIsHovered(true)}
                     onMouseLeave={() => setIsHovered(false)}
                 >
-                    Reset
+                    reset
                 </button>
             )}
         </div>
