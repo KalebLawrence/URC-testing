@@ -209,7 +209,7 @@ const App = () => {
               <Communication></Communication>
             </div>
 
-            {/* <CmdVelJoystick timerDelay={1000} topicPath={'/cmd_vel'}></CmdVelJoystick> */}
+            <CmdVelJoystick timerDelay={1000} topicPath={'/cmd_vel'}></CmdVelJoystick>
 
         </div>
       </div>
