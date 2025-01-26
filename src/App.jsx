@@ -124,7 +124,7 @@ const graphingTopicMetadata = [
     color: 'cyan',
     messageType: 'std_msgs/Float32',
     messageElement: 'data',
-    label: 'topic4',
+    label: 'name',
     points: [],
   },
   {
@@ -208,7 +208,7 @@ const App = () => {
            <div>
               {/* <RosCanvasGraph topicData={graphingTopicMetadata}/> */}
 
-              <div style={styles.diagnostics}>
+               <div style={styles.diagnostics}>
               <Communication></Communication>
             </div>
 

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ROSLIB from 'roslib';
 
 const depthShownSeconds = 30;
-const updateFrequencyHz = 2;
+const updateFrequencyHz = 2; // 2Hz
 const sortHoverInfo = false;
 const dataPoints = updateFrequencyHz * depthShownSeconds;
 
@@ -18,6 +18,8 @@ const RosCanvasGraph = ({ topicData }) => {
       points: [],
       timestamps: [],
       visible: true,
+      lastValue: null, // Added to hold the current value
+      bufferedValue: null, // Used for buffering values
     }))
   );
   const [hoverInfo, setHoverInfo] = useState(null);
@@ -25,7 +27,20 @@ const RosCanvasGraph = ({ topicData }) => {
   const [yMax, setYMax] = useState(1);
   const [cursorPos, setCursorPos] = useState({ x: null, y: null });
 
+  const [allSelected, setAllSelected] = useState(true); 
+
   const subscriptions = useRef([]);
+
+  const handleSelectAllToggle = () => {
+    const newVisibility = !allSelected;
+    setAllSelected(newVisibility);
+    setTopics(prev =>
+      prev.map(topic => ({
+        ...topic,
+        visible: newVisibility,
+      }))
+    );
+  };
 
   useEffect(() => {
     const parsedPath = topics.map(topic => topic.messageElement.split('.'));
@@ -45,7 +60,7 @@ const RosCanvasGraph = ({ topicData }) => {
             t.name === topic.name
               ? { 
                   ...t, 
-                  lastValue: value,
+                  bufferedValue: value, // Store the value temporarily
                 }
               : t
           )
@@ -69,30 +84,34 @@ const RosCanvasGraph = ({ topicData }) => {
           const newPoints = [...topic.points];
           const newTimestamps = [...topic.timestamps];
 
-          if (newPoints.length >= dataPoints) {
-            newPoints.shift();
-            newTimestamps.shift();
-          }
+          // Update points and timestamps with buffered value every updateFrequencyHz interval
+          if (topic.bufferedValue !== null) {
+            if (newPoints.length >= dataPoints) {
+              newPoints.shift();
+              newTimestamps.shift();
+            }
 
-          newPoints.push(topic.lastValue);
-          const now = new Date();
-          const hours = now.getHours().toString().padStart(2, '0');
-          const minutes = now.getMinutes().toString().padStart(2, '0');
-          const seconds = now.getSeconds().toString().padStart(2, '0');
-          const milliseconds = Math.floor(now.getMilliseconds() / 10);
-          
-          newTimestamps.push(`${hours}:${minutes}:${seconds}.${milliseconds}`);
-          
-          
-          return {
-            ...topic,
-            points: newPoints,
-            timestamps: newTimestamps,
-            lastValue: null,
-          };
+            newPoints.push(topic.bufferedValue);
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            const milliseconds = Math.floor(now.getMilliseconds() / 10);
+
+            newTimestamps.push(`${hours}:${minutes}:${seconds}.${milliseconds}`);
+
+            return {
+              ...topic,
+              points: newPoints,
+              timestamps: newTimestamps,
+              lastValue: topic.bufferedValue, // Update the checkbox label at the desired rate
+              bufferedValue: null, // Reset buffered value
+            };
+          }
+          return topic;
         })
       );
-    }, 1000 / updateFrequencyHz);
+    }, 1000 / updateFrequencyHz); // 2Hz update interval
 
     return () => clearInterval(interval);
   }, []);
@@ -149,17 +168,19 @@ const RosCanvasGraph = ({ topicData }) => {
   
       const snappedX = (clampedIndex / (dataPoints - 1)) * width;
   
-      let hoveredTopics = topics.map(topic => ({
-        name: topic.name,
-        label: topic.label,
-        value: topic.points[clampedIndex] !== undefined ? topic.points[clampedIndex] : null,
-        timestamp: topic.timestamps[clampedIndex] || 'N/A',
-        color: topic.color,
-      }));
+      let hoveredTopics = topics
+        .filter(topic => topic.visible) // Only include visible topics
+        .map(topic => ({
+          name: topic.name,
+          label: topic.label,
+          value: topic.points[clampedIndex] !== undefined ? topic.points[clampedIndex] : null,
+          timestamp: topic.timestamps[clampedIndex] || 'N/A',
+          color: topic.color,
+        }));
   
       if (sortHoverInfo) {
         hoveredTopics = hoveredTopics.sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
-      }  
+      }
   
       setHoverInfo({
         x: snappedX,
@@ -172,8 +193,6 @@ const RosCanvasGraph = ({ topicData }) => {
       setHoverInfo(null);
     }
   }, [cursorPos, topics, sortHoverInfo]);
-  
-  
 
   useEffect(() => {
     if (canvasRef.current) {
@@ -228,20 +247,25 @@ const RosCanvasGraph = ({ topicData }) => {
   const styles = {
     container: {
         display: 'flex',
-        // color: 'white',
     },
     checkboxContainer: {
-        marginLeft: '20px',
+        marginLeft: '5px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-start',
         alignItems: 'flex-start',
     },
     checkboxLabel: (color) => ({
-        color: color,
+      color: color,
+      minWidth: '200px',
+      maxWidth: '300px',  // Set maximum width to 100px
+      whiteSpace: 'nowrap', // Prevent text from wrapping
+      overflow: 'hidden', // Hide overflowed content
+      textOverflow: 'ellipsis', // Add ellipsis (...) if content overflows
+      fontSize: '20px'
     }),
     checkbox: {
-      accentColor: 'gray', // Set checkmark to gray when checked
+      accentColor: 'gray',
     },
   };
 
@@ -258,15 +282,17 @@ const RosCanvasGraph = ({ topicData }) => {
         <div
           style={{
             position: 'absolute',
-            left: `${hoverInfo.absoluteX}px`,
+            left: `${hoverInfo.absoluteX + 10}px`,
             top: `${hoverInfo.absoluteY}px`,
             background: 'white',
             border: '1px solid black',
             padding: '5px',
             pointerEvents: 'none',
-            fontSize: '10px',
-            width: '80px',
-            height: '160px',
+            fontSize: '16px',
+            maxWidth: '100px',
+            height: `${hoverInfo.topics.length * 20 + 35}px`,
+            overflow: 'hidden',
+            whiteSpace: 'nowrap',
           }}
         >
           {hoverInfo.topics.map(topic => (
@@ -274,12 +300,25 @@ const RosCanvasGraph = ({ topicData }) => {
               {topic.label}: {topic.value !== null ? topic.value.toFixed(2) : 'N/A'}
             </div>
           ))}
-          <div style={{ color: 'black', marginTop: '5px', textAlign: 'center' }}>
+          <div style={{ color: 'black', marginTop: '10px', textAlign: 'center' }}>
             {hoverInfo.topics.length > 0 && hoverInfo.topics[0].timestamp}
           </div>
         </div>
       )}
       <div style={styles.checkboxContainer}>
+        <button
+          onClick={handleSelectAllToggle}
+          style={{
+            padding: '3px',
+            background: 'gray',
+            color: 'white',
+            border: 'none',
+            cursor: 'pointer',
+            fontSize: '12px'
+          }}
+        >
+          {allSelected ? 'Show None' : 'Show All'}
+        </button>
         {topics.map((topic, index) => (
           <label key={topic.name} style={styles.checkboxLabel(topic.color)}>
             <input
@@ -288,7 +327,7 @@ const RosCanvasGraph = ({ topicData }) => {
               onChange={() => handleCheckboxChange(index)}
               style={styles.checkbox}
             />
-            {topic.label}
+            {topic.label}: {topic.lastValue !== null ? topic.lastValue.toFixed(2) : 'N/A'}
           </label>
         ))}
       </div>

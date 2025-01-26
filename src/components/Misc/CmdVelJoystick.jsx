@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Joystick } from 'react-joystick-component';
 import ROSLIB from 'roslib';
 
+const publishRateHz = 10;
+
 const CmdVelJoystick = ({ timerDelay, topicPath }) => {
     if (!timerDelay) {
         throw new Error("The 'timerDelay' prop is required for CmdVelJoystick.");
@@ -17,6 +19,8 @@ const CmdVelJoystick = ({ timerDelay, topicPath }) => {
     const [remainingTime, setRemainingTime] = useState(timerDelay / 1000);
     const [timerActive, setTimerActive] = useState(false);
     const [isTimerExpired, setIsTimerExpired] = useState(false);
+    const lastJoystickState = useRef({ linear: { x: 0, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 0 } });
+    const [isJoystickActive, setIsJoystickActive] = useState(false); // New state
 
     useEffect(() => {
         ros.current = new ROSLIB.Ros();
@@ -62,60 +66,74 @@ const CmdVelJoystick = ({ timerDelay, topicPath }) => {
                 if (elapsedTime >= timerDelay) {
                     clearInterval(interval);
                     setIsJoystickEnabled(true);
-                    setIsTimerExpired(true); // Mark timer as expired
+                    setIsTimerExpired(true);
                 }
             }, 100);
             return () => clearInterval(interval);
         }
     }, [timerActive, holdStartTime, timerDelay]);
 
+    useEffect(() => {
+        const publishInterval = setInterval(() => {
+            if (isJoystickActive && cmdVel.current) {
+                cmdVel.current.publish(new ROSLIB.Message(lastJoystickState.current));                
+            }
+        }, 1000 / publishRateHz);
+
+        return () => clearInterval(publishInterval);
+    }, [isJoystickActive]);
+
     const handleHoldStart = () => {
         setHoldStartTime(Date.now());
-        setRemainingTime(timerDelay / 1000); // Reset the visual timer display
+        setRemainingTime(timerDelay / 1000);
         setTimerActive(true);
-        setIsTimerExpired(false); // Reset the expired flag
+        setIsTimerExpired(false);
     };
 
     const handleHoldEnd = () => {
-        // Reset timer visually when mouse is released or leaves the area
         if (!isTimerExpired) {
-            setRemainingTime(timerDelay / 1000); // Reset the visual timer
-            setTimerActive(false); // Stop the timer
+            setRemainingTime(timerDelay / 1000);
+            setTimerActive(false); 
         }
     };
 
     const handleMove = (data) => {
         if (!isJoystickEnabled) return;
-
-        const yaw = -1 * Math.atan2(data.x, data.y);
-        const distance = Math.sqrt(data.x ** 2 + data.y ** 2);
-
-        const twist = new ROSLIB.Message({
+    
+        const x = data.x;
+        const y = data.y;
+    
+        let yaw = -1 * Math.atan2(x, y);
+        const distance = Math.sqrt(x ** 2 + y ** 2);
+    
+        if (Math.abs(yaw) < 0.1) {
+            yaw = Math.sign(yaw) * 0.1;
+        }
+    
+        lastJoystickState.current = {
             linear: { x: distance, y: 0, z: 0 },
             angular: { x: 0, y: 0, z: yaw }
-        });
-
-        if (cmdVel.current) {
-            cmdVel.current.publish(twist);
-        } else {
-            console.error('cmdVel topic not initialized');
-        }
+        };
+    
+        setIsJoystickActive(true);
     };
+    
 
     const handleStop = () => {
-        if (!isJoystickEnabled) return;
-
-        const twist = new ROSLIB.Message({
+        if (!isJoystickEnabled || !cmdVel.current) return;
+    
+        const zeroMessage = {
             linear: { x: 0, y: 0, z: 0 },
-            angular: { x: 0, y: 0, z: 0 }
-        });
-
-        if (cmdVel.current) {
-            cmdVel.current.publish(twist);
-        } else {
-            console.error('cmdVel topic not initialized');
-        }
+            angular: { x: 0, y: 0, z: 0 },
+        };
+    
+        cmdVel.current.publish(new ROSLIB.Message(zeroMessage));
+    
+        lastJoystickState.current = zeroMessage;
+    
+        setIsJoystickActive(false);
     };
+    
 
     const remainingTimeText = isJoystickEnabled
         ? ''
@@ -135,7 +153,7 @@ const CmdVelJoystick = ({ timerDelay, topicPath }) => {
                     height: '80px',
                     cursor: "pointer",
                     textAlign: 'center',
-                    color: '#a097b8',
+                    color: 'gray',
                     fontSize: '14px',
                     justifyContent: 'center'
                 }}
@@ -146,9 +164,9 @@ const CmdVelJoystick = ({ timerDelay, topicPath }) => {
                             size={80}
                             move={handleMove}
                             stop={handleStop}
-                            baseColor='#bdb3d9'
-                            stickColor='#a097b8'
-
+                            baseColor='#756899'
+                            stickColor='#8D7FB3'
+                            stickSize={60}
                         />
                     </div>
                 ) : (
