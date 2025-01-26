@@ -2,80 +2,84 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import NavBar from "./components/Misc/NavBar";
-
 import Motor from "./components/Misc/Motor";
 import CmdVelJoystick from "./components/Misc/CmdVelJoystick";
-import Communication from "./components/Misc/Diagnostics"
-import RosCanvasGraph from "./components/Misc/RosCanvasGraph"
+import Communication from "./components/Misc/Diagnostics";
+import RosCanvasGraph from "./components/Misc/RosCanvasGraph";
 
-import Cameras from "./components/Cameras/Cameras"
-import MapPage from "./components/Map/Map"
+import Cameras from "./components/Cameras/Cameras";
+import MapPage from "./components/Map/Map";
 
 const styles = {
-    container: {
-      display: "flex",
-      height: "100vh",
-    },
-    leftSidebar: {
-      width: "2%",
-      backgroundColor: "gray",
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "space-between",
-    },
-    content: {
-      flex: 1,
-      backgroundColor: "#ffffff",
-      padding: "5px",
-    },
-    rightSidebar: {
-      backgroundColor: "lightgray",
-      display: "flex",
-      flexDirection: "column",
-      padding: "5px",
-      color: "#ffffff",
-    },
-    motorColumnsContainer: {
-      display: "flex",
-      justifyContent: "space-between",
-      gap: "5px",
-    },
-    motorColumn: {
-      display: "flex",
-      flexDirection: "column",
-      gap: "5px",
-    },
-    message: {
-      textAlign: "center",
-      marginTop: "5px",
-      fontSize: "16px",
-      backgroundColor: 'gray',
-    },
-    joystickContainer: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        paddingTop: '50px',
-        paddingBottom: '50px',
-        backgroundColor: 'gray',
-        marginTop: "5px",
-        flexDirection: "column",
-    },
-    diagnostics: {
-      marginTop: "5px",
-      marginBottom: '5px',
-    },
-    rightMotorColumnLabel: {
-      color: 'gray',
-    },
-    cameraGroup: {
-      height: '100%',
-      width: '100%',
-    },
-    MapGroup: {
-      display: "flex",
-      justifyContent: "center",
-    }
+  container: {
+    display: "flex",
+    height: "100vh",
+  },
+  leftSidebar: {
+    width: "2%",
+    backgroundColor: "gray",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
+  },
+  content: {
+    flex: 1,
+    backgroundColor: "#ffffff",
+    padding: "5px",
+  },
+  rightSidebar: {
+    backgroundColor: "lightgray",
+    display: "flex",
+    flexDirection: "column",
+    padding: "5px",
+    gap: '5px',
+    color: "#ffffff",
+  },
+  motorGroupsContainer: {
+    display: "flex",
+    justifyContent: "space-between",
+  },
+  motorGroup: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  motorGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, 1fr)",  // For drivetrain: 2x2 grid
+    gridTemplateRows: "repeat(2, 1fr)",
+    gap: "10px",
+  },
+  manipulatorGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(3, 1fr)",  // For manipulator: 2x3 grid
+    gridTemplateRows: "repeat(2, 1fr)",
+    gap: "10px",
+  },
+  joystickContainer: {
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingTop: "50px",
+    paddingBottom: "50px",
+    backgroundColor: "gray",
+    // marginTop: "5px",
+    flexDirection: "column",
+  },
+  diagnostics: {
+    marginTop: "5px",
+    marginBottom: "5px",
+  },
+  cameraGroup: {
+    height: "100%",
+    width: "100%",
+  },
+  MapGroup: {
+    display: "flex",
+    justifyContent: "center",
+  },
+  motorColumnLabel: {
+    color: "gray",
+  },
 };
 
 const drivebaseConfig = [
@@ -193,6 +197,24 @@ const graphingTopicMetadata = [
   },
 ];
 
+const graphingTopicMetadata2 = [
+  {
+    name: '/cmd_vel',
+    color: 'blue',
+    messageType: 'geometry_msgs/Twist',
+    messageElement: 'linear.x',
+    label: 'linear vel',
+    points: [],
+  },
+  {
+    name: '/cmd_vel',
+    color: 'red',
+    messageType: 'geometry_msgs/Twist',
+    messageElement: 'angular.z',
+    label: 'angular vel',
+    points: [],
+  },
+]
 
 const App = () => {
   return (
@@ -203,65 +225,68 @@ const App = () => {
         </div>
         <div style={styles.content}>
           <Routes>
-            <Route path="/" element={
-
-           <div>
-              {/* <RosCanvasGraph topicData={graphingTopicMetadata}/> */}
-
-               <div style={styles.diagnostics}>
-              <Communication></Communication>
-            </div>
-
-            </div>
-            } />
-            <Route path="/Cameras" element={
-              
-              <div style={styles.cameraGroup}>
-                <Cameras label="Camera Feed" url="ws://127.0.0.1:8080" />
-              </div>
-              
-              }/>
-            <Route path="/Map" element={
-
-              <div style={styles.MapGroup}>
-                <MapPage/>
-              </div>
-
-              } />
-            <Route path="/Science" element={<div>Science </div>} />
-            <Route path="/Manipulator" element={<div>Manipulator </div>} />
+            <Route
+              path="/"
+              element={
+                <div>
+                  <div style={styles.diagnostics}>
+                  </div>
+                </div>
+              }
+            />
+            <Route
+              path="/Cameras"
+              element={
+                <div style={styles.cameraGroup}>
+                  <Cameras label="Camera Feed" url="ws://127.0.0.1:8080" />
+                </div>
+              }
+            />
+            <Route
+              path="/Map"
+              element={
+                <div style={styles.MapGroup}>
+                  <MapPage />
+                </div>
+              }
+            />
+            <Route path="/Science" element={<div>Science</div>} />
+            <Route path="/Manipulator" element={<div>Manipulator</div>} />
           </Routes>
         </div>
         <div style={styles.rightSidebar}>
-        <RosCanvasGraph topicData={graphingTopicMetadata}/>
-{/* 
-          <div style={styles.motorColumnsContainer}>
-            <div style={styles.motorColumn}>
-              <div style={styles.rightMotorColumnLabel}>drivetrain</div> 
-              {drivebaseConfig.map((config, index) => (
-                <Motor
-                  key={index}
-                  label={config.label}
-                  motorTopicPath={config.motorTopicPath}
-                />
-              ))}
+        <RosCanvasGraph topicData={graphingTopicMetadata} />
+
+        <div style={styles.motorGroupsContainer}>
+            <div style={styles.motorGroup}>
+              <div style={styles.motorColumnLabel}>drivetrain</div>
+              <div style={styles.motorGrid}>
+                {drivebaseConfig.map((config, index) => (
+                  <Motor
+                    key={index}
+                    label={config.label}
+                    motorTopicPath={config.motorTopicPath}
+                  />
+                ))}
+              </div>
             </div>
-            <div style={styles.motorColumn}>
-              <div style={styles.rightMotorColumnLabel}>manipulator</div> 
-              {manipulatorConfig.map((config, index) => (
-                <Motor
-                  key={index}
-                  label={config.label}
-                  motorTopicPath={config.motorTopicPath}
-                />
-              ))}
+            <div style={styles.motorGroup}>
+              <div style={styles.motorColumnLabel}>manipulator</div>
+              <div style={styles.manipulatorGrid}>
+                {manipulatorConfig.map((config, index) => (
+                  <Motor
+                    key={index}
+                    label={config.label}
+                    motorTopicPath={config.motorTopicPath}
+                  />
+                ))}
+              </div>
             </div>
-          </div> */}
+          </div>
 
-            
-
-
-            <CmdVelJoystick timerDelay={1000} topicPath={'/cmd_vel'}></CmdVelJoystick>
+          
+          <CmdVelJoystick timerDelay={1000} topicPath={"/cmd_vel"} />
+          {/* <Communication /> */}
 
         </div>
       </div>

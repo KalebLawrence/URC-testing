@@ -106,8 +106,8 @@ const CmdVelJoystick = ({ timerDelay, topicPath }) => {
         let yaw = -1 * Math.atan2(x, y);
         const distance = Math.sqrt(x ** 2 + y ** 2);
     
-        if (Math.abs(yaw) < 0.1) {
-            yaw = Math.sign(yaw) * 0.1;
+        if (Math.abs(yaw) <= 0.1) {
+            yaw = 0.0;
         }
     
         lastJoystickState.current = {
