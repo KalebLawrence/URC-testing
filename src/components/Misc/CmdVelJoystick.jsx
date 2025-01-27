@@ -48,7 +48,7 @@ const CmdVelJoystick = ({ timerDelay, topicPath, size}) => {
         });
 
         return () => {
-            ros.close();
+            // ros.close();
             console.log('ROS connection closed');
         };
     }, []);
