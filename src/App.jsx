@@ -2,13 +2,13 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import NavBar from "./components/Misc/NavBar";
-import Motor from "./components/Misc/Motor";
 import CmdVelJoystick from "./components/Misc/CmdVelJoystick";
-import Communication from "./components/Misc/Diagnostics";
-import RosCanvasGraph from "./components/Misc/RosCanvasGraph";
 
 import Cameras from "./components/Cameras/Cameras";
 import MapPage from "./components/Map/Map";
+import RosTopicCanvasGraph from "./components/Misc/RosTopicCanvasGraph";
+import ResetMotor from "./components/Misc/ResetMotor"
+
 
 const styles = {
   container: {
@@ -37,7 +37,7 @@ const styles = {
   },
   motorGroupsContainer: {
     display: "flex",
-    justifyContent: "space-between",
+    gap: "10px",
   },
   motorGroup: {
     display: "flex",
@@ -55,16 +55,6 @@ const styles = {
     gridTemplateRows: "repeat(2, 1fr)",
     gap: "10px",
   },
-  joystickContainer: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingTop: "50px",
-    paddingBottom: "50px",
-    backgroundColor: "gray",
-    // marginTop: "5px",
-    flexDirection: "column",
-  },
   diagnostics: {
     marginTop: "5px",
     marginBottom: "5px",
@@ -78,7 +68,8 @@ const styles = {
     justifyContent: "center",
   },
   motorColumnLabel: {
-    color: "gray",
+    color: "black",
+    fontSize: "20px"
   },
 };
 
@@ -98,123 +89,27 @@ const manipulatorConfig = [
   { label: "claw", motorTopicPath: "/manipulator/claw" },
 ];
 
-const graphingTopicMetadata = [
-  {
-    name: '/topic1',
-    color: 'blue',
-    messageType: 'std_msgs/Float32',
-    messageElement: 'data',
-    label: 'float32',
-    points: [],
-  },
-  {
-    name: '/topic2',
-    color: 'green',
-    messageType: 'geometry_msgs/Vector3',
-    messageElement: 'x',
-    label: 'vector3x',
-    points: [],
-  },
-  {
-    name: '/topic3',
-    color: 'red',
-    messageType: 'nav_msgs/Odometry',
-    messageElement: 'pose.pose.orientation.x',
-    label: 'roll angle',
-    points: [],
-  },
-  {
-    name: '/topic4',
-    color: 'cyan',
-    messageType: 'std_msgs/Float32',
-    messageElement: 'data',
-    label: 'name',
-    points: [],
-  },
-  {
-    name: '/topic5',
-    color: 'purple',
-    messageType: 'std_msgs/Float32',
-    messageElement: 'data',
-    label: 'topic5',
-    points: [],
-  },
-  {
-    name: '/topic6',
-    color: 'yellow',
-    messageType: 'std_msgs/Float32',
-    messageElement: 'data',
-    label: 'topic6',
-    points: [],
-  },
-  {
-    name: '/topic7',
-    color: 'orange',
-    messageType: 'std_msgs/Float32',
-    messageElement: 'data',
-    label: 'topic7',
-    points: [],
-  },
-  {
-    name: '/topic8',
-    color: 'lightblue',
-    messageType: 'std_msgs/Float32',
-    messageElement: 'data',
-    label: 'topic8',
-    points: [],
-  },
-  {
-    name: '/topic9',
-    color: 'darkgreen',
-    messageType: 'std_msgs/Float32',
-    messageElement: 'data',
-    label: 'topic9',
-    points: [],
-  },
-  {
-    name: '/topic10',
-    color: 'lightgreen',
-    messageType: 'std_msgs/Float32',
-    messageElement: 'data',
-    label: 'topic10',
-    points: [],
-  },
-  {
-    name: '/topic11',
-    color: 'gray',
-    messageType: 'std_msgs/Float32',
-    messageElement: 'data',
-    label: 'topic11',
-    points: [],
-  },
-  {
-    name: '/topic12',
-    color: 'black',
-    messageType: 'std_msgs/Float32',
-    messageElement: 'data',
-    label: 'topic12',
-    points: [],
-  },
+const graph1Info = [
+    { label: "Topic 1", topic: "/topic1", color: "red", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 2", topic: "/topic2", color: "blue", messageType: "geometry_msgs/msg/Vector3", messageAttribute: "x" },
+    { label: "Topic 3", topic: "/topic3", color: "green", messageType: "nav_msgs/msg/Odometry", messageAttribute: "pose.pose.orientation.x" },
+    { label: "Topic 4", topic: "/topic4", color: "purple", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 5", topic: "/topic5", color: "orange", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 6", topic: "/topic6", color: "yellow", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 7", topic: "/topic7", color: "pink", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 8", topic: "/topic8", color: "brown", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 9", topic: "/topic9", color: "cyan", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 10", topic: "/topic10", color: "lime", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 11", topic: "/topic11", color: "gray", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 12", topic: "/topic12", color: "violet", messageType: "std_msgs/msg/Float32", messageAttribute: "data" }
 ];
 
-const graphingTopicMetadata2 = [
-  {
-    name: '/cmd_vel',
-    color: 'blue',
-    messageType: 'geometry_msgs/Twist',
-    messageElement: 'linear.x',
-    label: 'linear vel',
-    points: [],
-  },
-  {
-    name: '/cmd_vel',
-    color: 'red',
-    messageType: 'geometry_msgs/Twist',
-    messageElement: 'angular.z',
-    label: 'angular vel',
-    points: [],
-  },
-]
+const graph2Info = [
+  { label: "Sensor 1", topic: "/topic11", color: "red", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+  { label: "Sensor 2", topic: "/topic12", color: "blue", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+  { label: "Vector3 Sensor", topic: "/topic2", color: "green", messageType: "geometry_msgs/msg/Vector3", messageAttribute: "x" },
+
+];
 
 const App = () => {
   return (
@@ -229,8 +124,6 @@ const App = () => {
               path="/"
               element={
                 <div>
-                  <div style={styles.diagnostics}>
-                  </div>
                 </div>
               }
             />
@@ -255,14 +148,18 @@ const App = () => {
           </Routes>
         </div>
         <div style={styles.rightSidebar}>
-        <RosCanvasGraph topicData={graphingTopicMetadata} />
+        <RosTopicCanvasGraph 
+        topicInfo={graph1Info} 
+        title={"Graph 1"} 
+        canvasHeight={300} 
+        canvasWidth={500}/>
 
         <div style={styles.motorGroupsContainer}>
             <div style={styles.motorGroup}>
               <div style={styles.motorColumnLabel}>drivetrain</div>
               <div style={styles.motorGrid}>
                 {drivebaseConfig.map((config, index) => (
-                  <Motor
+                  <ResetMotor
                     key={index}
                     label={config.label}
                     motorTopicPath={config.motorTopicPath}
@@ -274,7 +171,7 @@ const App = () => {
               <div style={styles.motorColumnLabel}>manipulator</div>
               <div style={styles.manipulatorGrid}>
                 {manipulatorConfig.map((config, index) => (
-                  <Motor
+                  <ResetMotor
                     key={index}
                     label={config.label}
                     motorTopicPath={config.motorTopicPath}
@@ -282,12 +179,18 @@ const App = () => {
                 ))}
               </div>
             </div>
+
+            <div>
+            <CmdVelJoystick timerDelay={2000} topicPath={"/cmd_vel"} size={"120px"}/>
+            </div>
+
           </div>
 
-          
-          <CmdVelJoystick timerDelay={1000} topicPath={"/cmd_vel"} />
-          {/* <Communication /> */}
-
+          <RosTopicCanvasGraph 
+          topicInfo={graph2Info} 
+          title={"Graph 2"} 
+          canvasHeight={300} 
+          canvasWidth={500}/>
         </div>
       </div>
     </Router>

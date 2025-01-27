@@ -2,9 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Joystick } from 'react-joystick-component';
 import ROSLIB from 'roslib';
 
-const publishRateHz = 10;
+const ros = new ROSLIB.Ros({
+    url: 'ws://localhost:9090',
+});
 
-const CmdVelJoystick = ({ timerDelay, topicPath }) => {
+const CmdVelJoystick = ({ timerDelay, topicPath, size}) => {
+    const publishRateHz = 10;
+
     if (!timerDelay) {
         throw new Error("The 'timerDelay' prop is required for CmdVelJoystick.");
     }
@@ -12,49 +16,42 @@ const CmdVelJoystick = ({ timerDelay, topicPath }) => {
         throw new Error("The 'topicPath' prop is required for CmdVelJoystick.");
     }
 
-    const ros = useRef(null);
-    const cmdVel = useRef(null);
+    const cmdVel = new ROSLIB.Topic({
+        ros,
+        name: topicPath,
+        messageType: 'geometry_msgs/Twist',
+    });
+
     const [isJoystickEnabled, setIsJoystickEnabled] = useState(false);
     const [holdStartTime, setHoldStartTime] = useState(null);
     const [remainingTime, setRemainingTime] = useState(timerDelay / 1000);
     const [timerActive, setTimerActive] = useState(false);
     const [isTimerExpired, setIsTimerExpired] = useState(false);
-    const lastJoystickState = useRef({ linear: { x: 0, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 0 } });
-    const [isJoystickActive, setIsJoystickActive] = useState(false); // New state
+    const [isJoystickActive, setIsJoystickActive] = useState(false);
+
+    const lastJoystickState = useRef({
+        linear: { x: 0, y: 0, z: 0 },
+        angular: { x: 0, y: 0, z: 0 },
+    });
 
     useEffect(() => {
-        ros.current = new ROSLIB.Ros();
-
-        try {
-            ros.current.connect('ws://localhost:9090');
-        } catch (error) {
-            console.error('Failed to connect to ROS:', error);
-        }
-
-        ros.current.on('connection', () => {
+        ros.on('connection', () => {
             console.log('Connected to ROS!');
-            cmdVel.current = new ROSLIB.Topic({
-                ros: ros.current,
-                name: topicPath,
-                messageType: 'geometry_msgs/Twist'
-            });
         });
 
-        ros.current.on('error', (error) => {
+        ros.on('error', (error) => {
             console.error('Connection error:', error);
         });
 
-        ros.current.on('close', () => {
+        ros.on('close', () => {
             console.log('Connection closed');
         });
 
         return () => {
-            if (ros.current) {
-                ros.current.close();
-                console.log('ROS connection closed');
-            }
+            ros.close();
+            console.log('ROS connection closed');
         };
-    }, [topicPath]);
+    }, []);
 
     useEffect(() => {
         if (timerActive && holdStartTime) {
@@ -75,8 +72,8 @@ const CmdVelJoystick = ({ timerDelay, topicPath }) => {
 
     useEffect(() => {
         const publishInterval = setInterval(() => {
-            if (isJoystickActive && cmdVel.current) {
-                cmdVel.current.publish(new ROSLIB.Message(lastJoystickState.current));                
+            if (isJoystickActive) {
+                cmdVel.publish(new ROSLIB.Message(lastJoystickState.current));
             }
         }, 1000 / publishRateHz);
 
@@ -93,94 +90,88 @@ const CmdVelJoystick = ({ timerDelay, topicPath }) => {
     const handleHoldEnd = () => {
         if (!isTimerExpired) {
             setRemainingTime(timerDelay / 1000);
-            setTimerActive(false); 
+            setTimerActive(false);
         }
     };
 
     const handleMove = (data) => {
         if (!isJoystickEnabled) return;
-    
+
         const x = data.x;
         const y = data.y;
-    
+
         let yaw = -1 * Math.atan2(x, y);
         const distance = Math.sqrt(x ** 2 + y ** 2);
-    
+
         if (Math.abs(yaw) <= 0.1) {
             yaw = 0.0;
         }
-    
+
         lastJoystickState.current = {
             linear: { x: distance, y: 0, z: 0 },
-            angular: { x: 0, y: 0, z: yaw }
+            angular: { x: 0, y: 0, z: yaw },
         };
-    
+
         setIsJoystickActive(true);
     };
-    
 
     const handleStop = () => {
-        if (!isJoystickEnabled || !cmdVel.current) return;
-    
+        if (!isJoystickEnabled) return;
+
         const zeroMessage = {
             linear: { x: 0, y: 0, z: 0 },
             angular: { x: 0, y: 0, z: 0 },
         };
-    
-        cmdVel.current.publish(new ROSLIB.Message(zeroMessage));
-    
+
+        cmdVel.publish(new ROSLIB.Message(zeroMessage));
         lastJoystickState.current = zeroMessage;
-    
+
         setIsJoystickActive(false);
     };
-    
 
     const remainingTimeText = isJoystickEnabled
         ? ''
         : `Press and hold for ${remainingTime.toFixed(1)}s for backup drivetrain controls`;
 
+    const styles = {
+        joystickContainer: {
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: size,
+            height: size,
+            padding: '20px',
+            backgroundColor: '#dfd2ff',
+            borderRadius: '20px',
+            color: 'white',
+            textAlign: 'center',
+            overflow: 'hidden',
+            color: 'black',
+            fontSize: parseInt(size, 10)/6,
+            wordWrap: 'break-word',
+        },
+    };
+
     return (
-        <div>
-            <div
-                onMouseDown={handleHoldStart}
-                onMouseUp={handleHoldEnd}
-                onMouseLeave={handleHoldEnd}
-                style={{
-                    backgroundColor: "#dfd2ff",
-                    borderRadius: '80px',
-                    padding: "30px",
-                    width: '80px',
-                    height: '80px',
-                    cursor: "pointer",
-                    textAlign: 'center',
-                    color: 'gray',
-                    fontSize: '14px',
-                    justifyContent: 'center'
-                }}
-            >
+        <div style={styles.joystickContainer}
+            onMouseDown={handleHoldStart}
+            onMouseUp={handleHoldEnd}
+            onMouseLeave={handleHoldEnd}> 
+        
                 {isJoystickEnabled ? (
-                    <div style={styles.joystickContainer}>
-                        <Joystick
-                            size={80}
-                            move={handleMove}
-                            stop={handleStop}
-                            baseColor='#756899'
-                            stickColor='#8D7FB3'
-                            stickSize={60}
-                        />
-                    </div>
-                ) : (
-                    <div>{remainingTimeText}</div>
-                )}
-            </div>
+                    <Joystick
+                        size={parseInt(size, 10)*0.75}
+                        move={handleMove}
+                        stop={handleStop}
+                        baseColor='#756899'
+                        stickColor='#8D7FB3'
+                        stickSize={parseInt(size, 10)*0.5}
+                    />
+                ) : null}
+            <div style={{ userSelect: 'none',cursor: 'pointer'}}>{remainingTimeText}</div>
         </div>
     );
-};
-
-const styles = {
-    joystickContainer: {
-        zIndex: 1000,
-    },
 };
 
 export default CmdVelJoystick;
