@@ -112,6 +112,20 @@ const graph2Info = [
     { label: "Topic 5 F32", topic: "/topic5", color: "orange", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
 ];
 
+const diagnosticsGraphInfo = [
+  { label: "CPU usage (%)", topic: "/cpu_usage", color: "red", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+  { label: "memory usage (%)", topic: "/memory_usage", color: "blue", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+  { label: "disk usage (%)", topic: "/disk_usage", color: "green", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+  
+  // { label: "network Rx (Mbps)", topic: "/network_usage", color: "purple", messageType: 'geometry_msgs/msg/Vector3', messageAttribute: "x" },
+  // { label: "network Tx (Mbps)", topic: "/network_usage", color: "yellow", messageType: "geometry_msgs/msg/Vector3", messageAttribute: "y" },
+  
+  { label: "ping RTT (ms)", topic: "/ping_rtt", color: "orange", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+  
+  // { label: "signal base (dB)", topic: "/signal_strength", color: "purple", messageType: 'geometry_msgs/msg/Vector3', messageAttribute: "x" },
+  // { label: "signal rover (dB)", topic: "/signal_strength", color: "orange", messageType: 'geometry_msgs/msg/Vector3', messageAttribute: "y" },
+]
+
 const App = () => {
   return (
     <Router>
@@ -186,11 +200,11 @@ const App = () => {
             </div>
 
           </div>
-        
-          <RosTopicCanvasGraph2 column
-          topicInfo={graph2Info} 
-          title={"Graph 2"} 
-          canvasHeight={300} 
+
+          <RosTopicCanvasGraph2
+          topicInfo={diagnosticsGraphInfo} 
+          title={"Computer Diagnostics"} 
+          canvasHeight={100} 
           canvasWidth={400}/>
         </div>
       </div>

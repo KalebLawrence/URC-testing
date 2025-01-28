@@ -4,7 +4,7 @@ import ROSLIB from "roslib";
 const ros = new ROSLIB.Ros({ url: "ws://localhost:9090" });
 
 const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) => {
-  const updateFrequencyHz = 2;
+  const updateFrequencyHz = 1;
   const dataDepthSeconds = 60;
   const dataPoints = dataDepthSeconds * updateFrequencyHz;
 
