@@ -3,7 +3,7 @@ import ROSLIB from "roslib";
 
 const ros = new ROSLIB.Ros({ url: "ws://localhost:9090" });
 
-const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) => {
+const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth}) => {
   const updateFrequencyHz = 2;
   const dataDepthSeconds = 60;
   const dataPoints = dataDepthSeconds * updateFrequencyHz;
@@ -16,49 +16,32 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
   const [hoveredValues, setHoveredValues] = useState({});
   const [hoveredTopic, setHoveredTopic] = useState(null);
   const [isMouseOnCanvas, setIsMouseOnCanvas] = useState(false);
-  const [visibleGraphs, setVisibleGraphs] = useState(
-    topicInfo.reduce((acc, { topic }) => ({ ...acc, [topic]: true }), {})
-  );
-  const [isCheckAll, setIsCheckAll] = useState(true);
+  const [visibleGraphs, setVisibleGraphs] = useState(topicInfo.reduce((acc, { topic }) => ({ ...acc, [topic]: true }), {}));
+  const [showAll, setShowAll] = useState(true);
   const canvasRef = useRef(null);
   const buffer = useRef({});
   const timeoutRefs = useRef({});
 
-  // Helper function to extract nested values from message
-  const getNestedValue = (msg, attributePath) => {
-    const attributes = attributePath.split('.');
-    let value = msg;
-
-    for (let i = 0; i < attributes.length; i++) {
-      if (value[attributes[i]] !== undefined) {
-        value = value[attributes[i]];
-      } else {
-        return undefined; // Return undefined if the path doesn't exist
-      }
-    }
-    
-    return value;
-  };
-
   useEffect(() => {
-    const topicObjects = topicInfo.map(({ topic, label, color, messageType, messageAttribute }) => {
+
+    const topicObjects = topicInfo.map(({ topic, label, color }) => {
       const rosTopic = new ROSLIB.Topic({
         ros,
         name: topic,
-        messageType: messageType,
+        messageType: "std_msgs/msg/Float32",
       });
 
       rosTopic.subscribe((message) => {
         buffer.current[topic] = message;
 
         if (timeoutRefs.current[topic]) clearTimeout(timeoutRefs.current[topic]);
-
+        
         timeoutRefs.current[topic] = setTimeout(() => {
           buffer.current[topic] = null;
         }, 1000 / updateFrequencyHz);
       });
 
-      return { rosTopic, label, color, messageAttribute };
+      return { rosTopic, label, color };
     });
 
     const intervalId = setInterval(() => {
@@ -73,16 +56,11 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
 
       setMessageHistory((prevHistory) => {
         const newHistory = { ...prevHistory };
-        topicInfo.forEach(({ topic, messageAttribute }) => {
-          if (buffer.current[topic]) {
-            const value = messageAttribute
-              ? getNestedValue(buffer.current[topic], messageAttribute) // Use the helper function for nested attributes
-              : buffer.current[topic].data;
-            newHistory[topic] = [
-              ...(newHistory[topic] || []).slice(1),
-              value !== undefined ? value.toFixed(2) : null,
-            ];
-          }
+        topicInfo.forEach(({ topic }) => {
+          newHistory[topic] = [
+            ...(newHistory[topic] || []).slice(1),
+            buffer.current[topic] ? buffer.current[topic].data.toFixed(2) : null,
+          ];
         });
         return newHistory;
       });
@@ -113,7 +91,7 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
     const visibleDataPoints = Object.entries(messageHistory)
       .filter(([topic]) => visibleGraphs[topic])
       .flatMap(([_, data]) => data);
-
+    
     const maxData = Math.max(...visibleDataPoints.filter(d => d !== null));
     const minData = Math.min(...visibleDataPoints.filter(d => d !== null));
 
@@ -179,7 +157,7 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
     setHoveredValues({ values, timestamp: timestampsAtTime });
   };
 
-  const handleMouseEnter = () => { setIsMouseOnCanvas(true) };
+  const handleMouseEnter = () => { setIsMouseOnCanvas(true)};
   const handleMouseLeave = () => { setIsMouseOnCanvas(false); setHoveredTimeStep(null); };
 
   useEffect(() => {
@@ -203,18 +181,16 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
 
   useEffect(() => { drawCanvas(); }, [messageHistory, hoveredTimeStep, hoveredTopic, isMouseOnCanvas, visibleGraphs]);
 
-  const handleCheckboxChange = (topic) => {
-    setVisibleGraphs((prevState) => ({
+  const handleCheckboxChange = (topic) => {setVisibleGraphs((prevState) => ({
       ...prevState,
       [topic]: !prevState[topic],
-    }));
-  };
+    }));};
 
-  const handleToggleCheckAll = () => {
-    const newCheckAllState = !isCheckAll;
-    setIsCheckAll(newCheckAllState);
+  const handleShowAllToggle = () => {
+    const newShowAllState = !showAll;
+    setShowAll(newShowAllState);
     setVisibleGraphs(
-      topicInfo.reduce((acc, { topic }) => ({ ...acc, [topic]: newCheckAllState }), {})
+      topicInfo.reduce((acc, { topic }) => ({ ...acc, [topic]: newShowAllState }), {})
     );
   };
 
@@ -230,9 +206,9 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
           onMouseLeave={handleMouseLeave}
         ></canvas>
       </div>
-      <div style={{ marginLeft: "5px", marginRight: '5px', width: '200px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-        <div style={{ color: 'black', fontSize: '20px' }}>{title}</div>
-        <div style={{ color: 'black' }}>Time: {hoveredValues.timestamp ? hoveredValues.timestamp : "N/A"}</div>
+      <div style={{ marginLeft: "5px", marginRight: '5px', width: '200px', whiteSpace: 'nowrap', overflow: 'hidden'}}>
+        <div style={{color: 'black', fontSize: '20px'}}>{title}</div>
+        <div style={{color: 'black', }}>Time: {hoveredValues.timestamp ? hoveredValues.timestamp : "N/A"}</div>
         {hoveredValues?.values &&
           Object.entries(hoveredValues.values).map(([topic, value]) => (
             <div key={topic} style={{ color: topicInfo.find(({ topic: t }) => t === topic)?.color, marginBottom: "5px", display: "flex", alignItems: "center" }}>
@@ -245,22 +221,20 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
                   width: '20px',
                   height: '20px',
                   borderRadius: '4px',
-                  backgroundColor: visibleGraphs[topic] ? 'gray' : 'white', 
+                  backgroundColor: visibleGraphs[topic] ? 'gray' : 'white', // Black if enabled, white if disabled
                   appearance: 'none',
                   cursor: 'pointer',
                 }}
               />
 
               <div style={{ marginLeft: "5px" }}>
-                {topicInfo.find(({ topic: t }) => t === topic)?.label}: {value}
+                {topicInfo.find(({ topic: t }) => t === topic)?.label || topic}: {value}
               </div>
             </div>
           ))}
-        <div style={{ marginTop: "10px" }}>
-          <button onClick={handleToggleCheckAll}>
-            {isCheckAll ? "Check None" : "Check All"}
-          </button>
-        </div>
+        <button style={{border: 'none', backgroundColor:"gray", color: 'white',   }}onClick={handleShowAllToggle}>
+          {showAll ? "Show None" : "Show All"}
+        </button>
       </div>
     </div>
   );
