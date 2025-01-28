@@ -182,7 +182,7 @@ const App = () => {
 
           </div>
 
-          <RosTopicCanvasGraph 
+          <RosTopicCanvasGraph2 
           topicInfo={graph2Info} 
           title={"Graph 2"} 
           canvasHeight={300} 

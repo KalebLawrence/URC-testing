@@ -260,7 +260,7 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
             </div>
           ))}
         <div style={{ marginTop: "10px" }}>
-          <button style={{border: 'none', backgroundColor:"gray", color: 'white',   }}onClick={handleToggleCheckAll}>
+          <button style={{border: 'none', backgroundColor:"gray", color: 'white', fontSize: '20px'}}onClick={handleToggleCheckAll}>
             {isCheckAll ? "Check None" : "Check All"}
           </button>
         </div>

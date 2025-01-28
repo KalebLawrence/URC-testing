@@ -10,9 +10,6 @@ class TestNode(Node):
     def __init__(self):
         super().__init__('bell_curve_publisher')
 
-        self.declare_parameter('publish_rate', 10.0)  # Hz
-        self.rate = self.get_parameter('publish_rate').get_parameter_value().double_value
-
         self.pub_topic1 = self.create_publisher(Float32, '/topic1', 10)
         self.pub_topic2 = self.create_publisher(Vector3, '/topic2', 10)
         self.pub_topic3 = self.create_publisher(Odometry, '/topic3', 10)
@@ -28,14 +25,11 @@ class TestNode(Node):
         self.pub_topic11 = self.create_publisher(Float32, '/topic11', 10)
         self.pub_topic12 = self.create_publisher(Float32, '/topic12', 10)
 
-        # Initialize the flag to control publishing
         self.publish_enabled = True
 
-        # Start the publishing timer with 0.05 second intervals
         self.create_timer(0.05, self.pub_topics)
 
-        # Create a timer to toggle publishing every 5 seconds
-        self.create_timer(5.0, self.toggle_publish)
+        self.create_timer(2.0, self.toggle_publish)
 
     def pub_topics(self):
         if self.publish_enabled:
@@ -103,13 +97,11 @@ class TestNode(Node):
         self.pub_topic12.publish(Float32(data=value))
 
     def toggle_publish(self):
-        # Toggle the publishing flag every 5 seconds
-        self.publish_enabled = not self.publish_enabled
+        self.publish_enabled = random.choice([True, False])
         if self.publish_enabled:
-            self.get_logger().info("Publishing resumed.")
+            self.get_logger().info("Publishing continuing")
         else:
-            self.get_logger().info("Publishing paused.")
-
+            self.get_logger().info("Publishing stopped")
 
 def main(args=None):
     rclpy.init(args=args)
