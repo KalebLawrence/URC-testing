@@ -235,11 +235,11 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
         ></canvas>
       </div>
       <div style={{ marginLeft: "5px", marginRight: '5px', width: '250px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-        <div style={{ color: 'black', fontSize: '30px' }}>{title}</div>
-        <div style={{ color: 'black', fontSize: '20px'}}>Time: {hoveredValues.timestamp ? hoveredValues.timestamp : "N/A"}</div>
+        <div style={{ color: 'black', fontSize: '20px' }}>{title}</div>
+        <div style={{ color: 'black', fontSize: '16px'}}>time: {hoveredValues.timestamp ? hoveredValues.timestamp : "N/A"}</div>
         {hoveredValues?.values &&
           Object.entries(hoveredValues.values).map(([topic, value]) => (
-            <div key={topic} style={{ color: topicInfo.find(({ topic: t }) => t === topic)?.color, marginBottom: "5px", display: "flex", alignItems: "center" }}>
+            <div key={topic} style={{ color: topicInfo.find(({ topic: t }) => t === topic)?.color, display: "flex", alignItems: "center" }}>
               <input
                 className="custom-checkbox"
                 type="checkbox"
@@ -254,14 +254,14 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
                   cursor: 'pointer',
                 }}
               />
-              <div style={{ marginLeft: "5px", fontSize: '20px'}}>
+              <div style={{ marginLeft: "5px", fontSize: '16px'}}>
                 {topicInfo.find(({ topic: t }) => t === topic)?.label}: {value}
               </div>
             </div>
           ))}
-        <div style={{ marginTop: "10px" }}>
-          <button style={{border: 'none', backgroundColor:"gray", color: 'white', fontSize: '20px'}}onClick={handleToggleCheckAll}>
-            {isCheckAll ? "Check None" : "Check All"}
+        <div style={{ marginTop: "5px" }}>
+          <button style={{height: '20px', width: '100px',border: 'none', backgroundColor:"gray", color: 'white', fontSize: '16px'}}onClick={handleToggleCheckAll}>
+            {isCheckAll ? "select none" : "select all"}
           </button>
         </div>
       </div>

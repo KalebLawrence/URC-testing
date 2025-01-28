@@ -131,7 +131,7 @@ const CmdVelJoystick = ({ timerDelay, topicPath, size}) => {
 
     const remainingTimeText = isJoystickEnabled
         ? ''
-        : `Press and hold for ${remainingTime.toFixed(1)}s for backup drivetrain controls`;
+        : `press and hold for ${remainingTime.toFixed(1)}s for backup drivetrain controls`;
 
     const styles = {
         joystickContainer: {
@@ -148,7 +148,7 @@ const CmdVelJoystick = ({ timerDelay, topicPath, size}) => {
             textAlign: 'center',
             overflow: 'hidden',
             color: 'black',
-            fontSize: parseInt(size, 10)/6,
+            fontSize: '16px',
             wordWrap: 'break-word',
         },
     };

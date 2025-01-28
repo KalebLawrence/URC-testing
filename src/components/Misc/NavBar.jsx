@@ -5,12 +5,13 @@ const NavBar = () => {
   const styles = {
     navbar: {
       height: '100%',
-      width: '105%',
+      width: '100%',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
       border: 'none',
       color: 'white',
+      // width: '10px',
 
     },
     NavLink: {
@@ -25,6 +26,7 @@ const NavBar = () => {
       transition: 'background-color 0.3s ease',
       writingMode: 'vertical-rl',
       transform: 'rotate(180deg)',
+      
     },
     NavLinkActive: {
       color: 'white',

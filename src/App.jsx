@@ -19,7 +19,7 @@ const styles = {
     height: "100vh",
   },
   leftSidebar: {
-    width: "2%",
+    width:"40px",
     backgroundColor: "gray",
     display: "flex",
     flexDirection: "column",
@@ -72,7 +72,8 @@ const styles = {
   },
   motorColumnLabel: {
     color: "black",
-    fontSize: "20px"
+    fontSize: "16px",
+    marginBottom: '5px'
   },
 };
 
@@ -104,7 +105,11 @@ const graph2Info = [
     { label: "Topic 6 F32", topic: "/topic6", color: "darkcyan", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
     { label: "Topic 7 F32", topic: "/topic7", color: "brown", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
     { label: "Topic 10 F32", topic: "/topic10", color: "darkgreen", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-
+    { label: "Name", topic: "/topic1", color: "red", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 2 Vector3.x", topic: "/topic2", color: "blue", messageType: "geometry_msgs/msg/Vector3", messageAttribute: "x" },
+    { label: "Topic 3 Odom.x", topic: "/topic3", color: "green", messageType: "nav_msgs/msg/Odometry", messageAttribute: "pose.pose.orientation.x" },
+    { label: "Topic 4 F32", topic: "/topic4", color: "purple", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+    { label: "Topic 5 F32", topic: "/topic5", color: "orange", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
 ];
 
 const App = () => {
@@ -112,7 +117,7 @@ const App = () => {
     <Router>
       <div style={styles.container}>
         <div style={styles.leftSidebar}>
-          <NavBar />
+          <NavBar/>
         </div>
         <div style={styles.content}>
           <Routes>
@@ -148,7 +153,7 @@ const App = () => {
         topicInfo={graph1Info} 
         title={"Graph 1"} 
         canvasHeight={300} 
-        canvasWidth={500}/>
+        canvasWidth={400}/>
 
         <div style={styles.motorGroupsContainer}>
             <div style={styles.motorGroup}>
@@ -176,17 +181,17 @@ const App = () => {
               </div>
             </div>
 
-            <div>
-            <CmdVelJoystick timerDelay={2000} topicPath={"/cmd_vel"} size={"120px"}/>
+            <div style={{display: 'flex',alignItems: 'center'}}>
+            <CmdVelJoystick timerDelay={2000} topicPath={"/cmd_vel"} size={"150px"}/>
             </div>
 
           </div>
-
-          <RosTopicCanvasGraph2 
+        
+          <RosTopicCanvasGraph2 column
           topicInfo={graph2Info} 
           title={"Graph 2"} 
           canvasHeight={300} 
-          canvasWidth={500}/>
+          canvasWidth={400}/>
         </div>
       </div>
     </Router>

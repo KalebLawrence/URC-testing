@@ -65,7 +65,7 @@ const ResetMotor = ({ motorTopicPath, label }) => {
             display: 'flex',
             color: 'white',
             flexDirection: 'column',
-            fontSize: '20px',
+            fontSize: '16px',
             width: '80px',
             height: '80px',
             justifyContent: 'flex-start',
@@ -74,13 +74,14 @@ const ResetMotor = ({ motorTopicPath, label }) => {
         },
         label: {
             marginTop: '4px',
-            fontSize: '20px',
+            // fontSize: '16px',
             fontFamily: 'sans-serif',
         },
         value: {
             margin: '2px',
             textAlign: 'center',
             fontFamily: 'sans-serif',
+            // fontSize: '16px',
         },
         content: {
             flexGrow: 1,
@@ -92,9 +93,9 @@ const ResetMotor = ({ motorTopicPath, label }) => {
             color: 'white',
             border: 'none',
             cursor: 'pointer',
-            fontSize: '20px',
+            // fontSize: '16px',
             height: '20px',
-            width: '70px',
+            // width: '60px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -109,7 +110,7 @@ const ResetMotor = ({ motorTopicPath, label }) => {
             {label && <div style={styles.label}>{label}</div>}
 
             <div style={styles.content}>
-                {countdown !== null ? (<div style={styles.value}>Resetting</div>) : (<div></div>)}
+                {countdown !== null ? (<div style={styles.value}>resetting</div>) : (<div></div>)}
 
             {countdown === null && (
                 <button style={styles.button} 
