@@ -6,6 +6,7 @@ import CmdVelJoystick from "./components/Misc/CmdVelJoystick";
 
 import Cameras from "./components/Cameras/Cameras";
 import MapPage from "./components/Map/Map";
+import SciencePage from "./components/Science/Science";
 
 import RosTopicCanvasGraph from "./components/Misc/RosTopicCanvasGraph";
 import RosTopicCanvasGraph2 from "./components/Misc/RosTopicCanvasGraph2";
@@ -69,6 +70,9 @@ const styles = {
   MapGroup: {
     display: "flex",
     justifyContent: "center",
+  },
+  ScienceGroup: {
+    display: "flex",
   },
   motorColumnLabel: {
     color: "black",
@@ -158,7 +162,11 @@ const App = () => {
                 </div>
               }
             />
-            <Route path="/Science" element={<div>Science</div>} />
+            <Route path="/Science" element={
+                <div style={styles.ScienceGroup}>
+                  <SciencePage />
+                </div>
+              } />
             <Route path="/Manipulator" element={<div>Manipulator</div>} />
           </Routes>
         </div>
