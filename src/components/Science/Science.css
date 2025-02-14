@@ -1,38 +1,87 @@
 #container {
     font-size: 10pt;
+    padding: 10px;
 }
 
-#drill {
+.section {
     display: flex;
-    margin-top: 10px;
 }
 
-#drill-depth-slider, #soil-collector-depth-slider {
+.vertical-slider {
     text-align: center;
-    display: flex;
-    flex-direction: column;
     width: 100px;
     align-items: center;
     position: relative;
 }
 
-#drill-speed-slider {
+.horizontal-slider {
     text-align: center;
-    display: flex;
-    flex-direction: column;
     width: 200px;
     align-items: center;
     position: relative;
     margin-left: 30px;
 }
 
+.horizontal-slider > .label {
+    margin-bottom: 20px;
+}
+
+.vertical-flex {
+    display: flex;
+    flex-direction: column;
+}
+
+.warning-line {
+    width: 20px;
+    height: 2px;
+    background-color: red;
+    position: absolute;
+    top: 100px;
+}
+
+.label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.slider-left-label {
+    position: absolute;
+    left: 0;
+    top: 15px;
+    transform: translateX(-50%);
+}
+
+.slider-right-label {
+    position: absolute; 
+    right: 0;
+    top: 15px;
+    transform: translateX(50%);
+}
+
+/***
+Drill
+***/
+
+/* Drill Depth */
+
+#drill-depth-slider > input {
+    height: 200px;
+    transform: rotate(180deg);
+}
+
+#drill-depth-slider > button {
+    position: absolute;
+    top: 50%;
+    left: 80%;
+}
+
+/* Drill Speed */
+
 #drill-speed-slider > input {
     width: 200px; 
 }
 
 #drill-speed {
-    display: flex;
-    flex-direction: column;
     margin-left: 50px;
 }
 
@@ -52,39 +101,15 @@
 }
 
 #drill-speed-direction {
-    display: flex;
-    flex-direction: column;
     margin-left: 40px;
     margin-top: 10px;
 }
 
-#soil-collector-direction {
-    position: absolute;
-    left: 80%;
-    top: 50%;
-    display: flex;
-    flex-direction: column;
-    width: 100px;
-    text-align: left;
-}
+/***
+Soil Collector
+***/
 
-
-#drill-depth-slider > input {
-    height: 200px;
-    transform: rotate(180deg);
-}
-
-#drill-depth-slider > button {
-    position: absolute;
-    top: 50%;
-    left: 80%;
-}
-
-#soil-collector-depth-slider > button {
-    position: absolute;
-    top: 30%;
-    left: 80%;
-}
+/* Soil Collector Depth */
 
 #soil-collector-depth {
     margin-top: 30px;
@@ -96,17 +121,18 @@
     transform: rotate(180deg);
 }
 
-.label {
-    font-weight: bold;
-    margin-bottom: 5px;
+#soil-collector-direction {
+    position: absolute;
+    left: 80%;
+    top: 50%;
+    width: 100px;
+    text-align: left;
 }
 
-.warning-line {
-    width: 20px;
-    height: 2px;
-    background-color: red;
+#soil-collector-depth-slider > button {
     position: absolute;
-    top: 100px;
+    top: 30%;
+    left: 80%;
 }
 
 #soil-collector-depth-slider > .warning-line {
@@ -116,6 +142,8 @@
 #soil-collector-on-indicator {
     margin-top: 10px;
 }
+
+/* Collector */
 
 #collector {
     margin-left: 140px;
@@ -127,8 +155,6 @@
 
 #collector-choices {
     margin-top: 10px;
-    display: flex;
-    flex-direction: column;
 }
 
 #collector-choices > button {
@@ -141,27 +167,47 @@
     margin-bottom: 5px;
 }
 
+/***
+Cuvette 
+***/
+
 #cuvette {
-    margin-top: 40px;
+    margin-top: 30px;
     margin-left: 10px;
+    display: flex;
 }
 
-#cuvette-baeyer > label, #cuvette-hcl > label {
+#cuvette-baeyer {
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.cuvette-input {
+    margin-left: 10px;
     margin-right: 10px;
 }
 
-#cuvette-baeyer > button, #cuvette-hcl > button {
-    margin-left: 10px;
+/* Cuvette Rotation */
+
+#cuvette-rotation {
+    margin-left: 50px;
 }
 
-#cuvette-hcl {
-    margin-top: 10px;
+#cuvette-rotation-input > label {
+    margin-right: 10px;
 }
+
+#cuvette-rotate-forward {
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+/***
+Spectrometer
+***/
 
 #spectrometer-buttons {
-    display: flex;
-    flex-direction: column;
-    margin-top: 50px;
+    margin-top: 40px;
     margin-left: 10px;
 }
 
@@ -172,4 +218,4 @@
 
 #lightbulb {
     margin-top: 20px;
-}
+} 
