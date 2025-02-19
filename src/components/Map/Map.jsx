@@ -1,25 +1,52 @@
 import * as React from 'react';
 import Map, { Layer, Marker, Popup, Source } from 'react-map-gl';
 import Pin from './pin.png';
+import Rover from './robot.png';
 import Waypoint from './Waypoint'
 import 'mapbox-gl/dist/mapbox-gl.css';
 import ROSLIB from 'roslib';
 import {useEffect} from 'react';
-import { pow3 } from 'three/tsl';
+import Quaternion from 'quaternion';
 
 const ros = new ROSLIB.Ros({
     url: 'ws://localhost:9090',
 });
 
 const MapPage = () => {
+    const [roverPosition, setRoverPosition] = React.useState({latitude: 0, longitude: 0});
     const [markerLocations, setMarkerLocations] = React.useState([]);
     const [selectedMarker, setSelectedMarker] = React.useState(-1);
     const [isLoaded, setIsLoaded] = React.useState(false);
+    const [roverRotation, setRoverOrientation] = React.useState(0);
     const [viewState, setViewState] = React.useState({});
 
     // MDRS: 38.406379360537635, -110.7916846144491
 
     const waypointTopic = "/autonomy/waypoint_receiver"
+    const positionTopic = "/mavros/global_position/global"
+    const rotationTopic = "/mavros/imu/data";
+
+    var positionListener = new ROSLIB.Topic({
+        ros: ros,
+        name: positionTopic,
+        messageType: 'sensor_msgs/NavSatFix'
+    });
+
+    positionListener.subscribe((message) => {
+        setRoverPosition({latitude: message.latitude, longitude: message.longitude});
+    }
+    );
+
+    var rotationListener = new ROSLIB.Topic({
+        ros: ros,
+        name: rotationTopic,
+        messageType: 'sensor_msgs/msg/Imu'
+    });
+
+    rotationListener.subscribe((message) => {
+        var z = Math.atan2(2 * (message.orientation.w * message.orientation.z + message.orientation.x * message.orientation.y), 1 - 2 * (message.orientation.y * message.orientation.y + message.orientation.z * message.orientation.z));
+        setRoverOrientation(z);
+    });
 
     const lines = {
         type: "Feature",
@@ -73,7 +100,6 @@ const MapPage = () => {
         // waypointPublisher.publish(msg);
 
         if(markerLocations.length == 0) {
-            console.log("short");
             setMarkerLocations([newMarker]);
             return;
         }
@@ -124,6 +150,9 @@ const MapPage = () => {
                         <img src={Pin} height={32} style={{paddingbottom: 32}}></img>
                     </Marker>
                 ))}
+                <Marker longitude={roverPosition.longitude} latitude={roverPosition.latitude} rotation={((roverRotation + Math.PI/2) * 180 / Math.PI) % 360}>
+                    <img src={Rover} height={32}></img>
+                </Marker>
                 {selectedMarker >= 0 && 
                     <Popup
                         longitude={markerLocations[selectedMarker].longitude}
@@ -182,7 +211,7 @@ const MapPage = () => {
                     </li>)}
                 </ul>
             </div>
-            {console.log(metersPerPixel({viewState}))}
+            {/* {console.log(roverRotation)} */}
         </div>
     );
 }

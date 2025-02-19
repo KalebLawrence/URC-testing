@@ -4,6 +4,11 @@
 ![image](image.png)
 
 ## Startup:
+If in a conda environment, run
+```
+conda deactivate
+```
+
 ```bash
 # starting ros websocket with custom messages
 cd <ros_workspace>
