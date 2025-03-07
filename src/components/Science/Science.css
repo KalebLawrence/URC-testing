@@ -75,6 +75,16 @@ Drill
     left: 80%;
 }
 
+#drill-depth-actual {
+    background-color: rgb(101, 219, 96);
+    width: 5px;
+    position: absolute;
+    top: 15%;
+    left: 43%;
+    border-radius: 5px;
+    transition: height;
+}
+
 /* Drill Speed */
 
 #drill-speed-slider > input {
@@ -141,6 +151,16 @@ Soil Collector
 
 #soil-collector-on-indicator {
     margin-top: 10px;
+}
+
+#soil-collector-depth-actual {
+    background-color: rgb(101, 219, 96);
+    width: 5px;
+    position: absolute;
+    top: 32%;
+    left: 43%;
+    border-radius: 5px;
+    transition: height;
 }
 
 /* Collector */
