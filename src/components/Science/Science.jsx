@@ -8,21 +8,31 @@ const ros = new ROSLIB.Ros({
 });
 
 const SciencePage = () => {
-
+    const drillDepthSlider = useRef(null);
     const drillSpeedSlider = useRef(null);
     const drillSpeedInput = useRef(null);
+    const drillForward = useRef(null);
+    const soilCollectorDepthSlider = useRef(null);
     const soilCollectorPumpInput = useRef(null);
+    const soilCollectorOnIndicator = useRef(null);
+    const soilCollectorForward = useRef(null);
     const [actualDrillDepth, setActualDrillDepth] = useState(0);
     const [actualSoilCollectorDepth, setActualSoilCollectorDepth] = useState(0);
+    const [actualDrillSpeed, setActualDrillSpeed] = useState(0);
 
-    // Questions to ask Science: 
-    //// What should the Home buttons do?
-    //// Actual numbers for the sliders and warning lines?
+    const [drillDepthMin, drillDepthMax] = [0, 100];
+    const [drillSpeedMin, drillSpeedMax] = [0, 1000];
+    const [soilCollectorDepthMin, soilCollectorDepthMax] = [0, 100];
+    const [drillDepthWarning, soilCollectorWarning] = [50, 60];
 
-    // Questions to ask Programming for help:
-    //// How to use a topic to publish multiple variables? (like a string + integer)
-    //// Maybe able to use a custom message type?
-    //// How to get rosbridge setup and working properly so I can test
+    // TODO: 
+    // Validation
+    //// Soil Collector Depth Home
+    //// Soil Collector Depth publish on radio selection
+    //// Soil Collector pumps
+    // Cuvette
+    // Spectrometer
+    // Lighbulb on/off
 
     useEffect(() => {
         ros.on('connection', () => {
@@ -40,61 +50,103 @@ const SciencePage = () => {
     }, []);
 
     // Drill Depth Slider
-    var drillDepthTopic = new ROSLIB.Topic({
+    var drillDepthTopicPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/drill_depth',
-        messageType: 'std_msgs/msg/Int32',
+        name: '/science/drill_depth/publisher',
+        messageType: 'std_msgs/msg/Int64',
     });
-
-    drillDepthTopic.subscribe((message) => {
+    var drillDepthTopicListener = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/drill_depth/listener',
+        messageType: 'std_msgs/msg/Int64',
+    });
+    drillDepthTopicListener.subscribe((message) => {
         setActualDrillDepth(message);
     });
-
     const handleDrillDepthSliderChange = (event) => {
-        // drillDepthTopic.publish(new ROSLIB.Message(event.target.value));
+        // drillDepthTopicSend.publish(new ROSLIB.Message(event.target.value));
         //// temporarily manually call function until I can test with rosbridge
         setActualDrillDepth(event.target.value);
+        console.log(event.target.value);
+    }
+    const handleDrillDepthHomeClick = () => {
+        drillDepthSlider.current.value = 0;
+        handleDrillDepthSliderChange({target: {value: 0}});
+        // Is this home button supposed to do anything else?...
     }
 
     // Drill Speed Slider and Input
-    var drillSpeedTopic = new ROSLIB.Topic({
+    var drillSpeedTopicPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/drill_speed',
-        messageType: 'std_msgs/msg/Int32',
+        name: '/science/drill_speed/publisher',
+        messageType: 'robot_interfaces/msg/DrillDirection' // Int64 and Boolean (direction, 1/true = Forwards, 0/false = Backwards)
     });
-
-    const handleDrillSpeedSliderChange = (event) => {
+    var drillSpeedTopicListener = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/drill_speed/listener',
+        messageType: 'std_msgs/msg/Int64',
+    });
+    // Listener only needs speed
+    drillSpeedTopicListener.subscribe((message) => {
+        setActualDrillSpeed(message);
+    });
+    const drillSpeedPublish = () => {
+        console.log(drillSpeedSlider.current.value);
+        console.log(drillForward.current.checked);
+        const msg = {
+            speed: drillSpeedSlider.current.value,
+            direction: drillForward.current.checked
+        }
+        // drillSpeedTopicPublisher.publish(new ROSLIB.Message(msg));
         //// temporarily manually call function until I can test with rosbridge
-        // drillSpeedTopic.publish(new ROSLIB.Message(event.target.value));
+        setActualDrillSpeed(drillSpeedSlider.current.value);
     }
-
     const handleDrillSpeedButtonClick = () => {
         drillSpeedSlider.current.value = drillSpeedInput.current.value;
+        drillSpeedPublish();
     }
 
     // Soil Collector Depth Slider
-    var soilCollectorDepthTopic = new ROSLIB.Topic({
+    var soilCollectorDepthTopicPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/soil_collector_depth',
-        messageType: 'std_msgs/msg/Int32',
+        name: '/science/soil_collector_depth/publisher',
+        messageType: 'robot_interfaces/msg/DrillDirection' // Int64 and Boolean (direction, 1/true = Forwards, 0/false = Backwards)
     });
-
-    soilCollectorDepthTopic.subscribe((message) => {
+    var soilCollectorDepthTopicListener = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/soil_collector_depth/listener',
+        messageType: 'std_msgs/msg/Int64',
+    });
+    soilCollectorDepthTopicListener.subscribe((message) => {
         setActualSoilCollectorDepth(message);
     });
-
     const handleSoilCollectorDepthSliderChange = (event) => {
-        // soilCollectorDepthTopic.publish(new ROSLIB.Message(event.target.value));
+        const msg = {
+            depth: soilCollectorDepthSlider.current.value,
+            direction: soilCollectorForward.current.checked
+        }
+        // soilCollectorDepthTopicPublisher.publish(new ROSLIB.Message(event.target.value));
         //// temporarily manually call function until I can test with rosbridge
         setActualSoilCollectorDepth(event.target.value);
+        console.log(event.target.value);
     }
 
-    // Soil Collector Pump
-    var soilCollectorPumpTopic = new ROSLIB.Topic({
+    var soilCollectorOnTopicListener = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/soil_collector_pump_ml',
-        messageType: 'std_msgs/msg/Int32',
+        name: '/science/soil_collector_on',
+        messageType: 'std_msgs/msg/Bool',
     });
+
+    soilCollectorOnTopicListener.subscribe((message) => {
+        soilCollectorOnIndicator.value = message;
+    });
+
+    // // Soil Collector Pump
+    // var soilCollectorPumpTopic = new ROSLIB.Topic({
+    //     ros: ros,
+    //     name: '/science/soil_collector_pump_ml',
+    //     messageType: 'std_msgs/msg/Int64',
+    // });
 
     const handleSoilCollectorPumpToClick = () => {
         // soilCollectorPumpTopic.publish(new ROSLIB.Message(soilCollectorPumpInput.current.value));
@@ -110,31 +162,34 @@ const SciencePage = () => {
                 <div id='drill-depth-slider' className='vertical-slider vertical-flex'>
                     <label htmlFor='drill-depth-slider' className='label'>Drill Depth</label>
                     <div id='drill-depth-actual' style={{ height: `${actualDrillDepth/100*200}px`}}></div>
-                    0 mm
-                    <input name='drill-depth-slider' type='range' orient='vertical' defaultValue='10' min='0' max='100' onChange={handleDrillDepthSliderChange}></input>
-                    100 mm
-                    <div className='warning-line'></div>
-                    <button type='button'>Home</button>
+                    <div id='drill-depth-actual-label'>Current Drill Depth: {actualDrillDepth} mm</div>
+                    {drillDepthMin} mm
+                    <input name='drill-depth-slider' type='range' orient='vertical' defaultValue='0' min={drillDepthMin} max={drillDepthMax} onChange={handleDrillDepthSliderChange} ref={drillDepthSlider}></input>
+                    {drillDepthMax} mm
+                    <div className='warning-line' style={{ top: `${48+drillDepthWarning/drillDepthMax*200}px` }}></div>
+                    <button type='button' onClick={handleDrillDepthHomeClick}>Home</button>
                 </div>
                 <div id='drill-speed' className='vertical-flex'>
                     <div id='drill-speed-slider' className='horizontal-slider vertical-flex'>
                         <label htmlFor='drill-speed-slider' className='label'>Drill Speed</label>
-                        <div className='slider-left-label'>0 rpm</div>
-                        <input name='drill-speed-slider' type='range' defaultValue='0' min='0' max='1000' onChange={handleDrillSpeedSliderChange} ref={drillSpeedSlider}></input>
-                        <div className='slider-right-label'>1000 rpm</div>
+                        <div className='slider-left-label'>{drillSpeedMin} rpm</div>
+                        <div id='drill-speed-actual' style={{ width: `${actualDrillSpeed/drillSpeedMax*200}px`}}></div>
+                        <div id='drill-speed-actual-label'>Current Drill Speed: {actualDrillSpeed} rpm</div>
+                        <input name='drill-speed-slider' type='range' defaultValue='0' min={drillSpeedMin} max={drillSpeedMax} onChange={drillSpeedPublish} ref={drillSpeedSlider}></input>
+                        <div className='slider-right-label'>{drillSpeedMax} rpm</div>
                     </div>
                     <div id='drill-speed-input'>
                         <label htmlFor='drill-speed' className='label'>Target Drill Speed (RPM)</label>
-                        <input type='number' name='drill-speed' min='0' max='5000' defaultValue='0' ref={drillSpeedInput}></input>
+                        <input type='number' name='drill-speed' min={drillSpeedMin} max={drillSpeedMax} defaultValue='0' ref={drillSpeedInput}></input>
                         <button type='button' onClick={handleDrillSpeedButtonClick}>Set</button>
                     </div>
                     <div id='drill-speed-direction' className='vertical-flex'>
                         <div>
-                            <input type='radio' name='drill-direction' value='forward' id='drill-forward' defaultChecked />
+                            <input type='radio' name='drill-direction' value='forward' id='drill-forward' defaultChecked onClick={drillSpeedPublish} ref={drillForward} />
                             <label htmlFor='drill-forward' className='label'>Forward</label>
                         </div>
                         <div>
-                            <input type='radio' name='drill-direction' value='backwards' id='drill-backwards' />
+                            <input type='radio' name='drill-direction' value='backwards' id='drill-backwards' onClick={drillSpeedPublish} />
                             <label htmlFor='drill-backwards' className='label'>Backwards</label>
                         </div>
                     </div>
@@ -145,14 +200,14 @@ const SciencePage = () => {
                 <div id='soil-collector-depth-slider' className='vertical-slider vertical-flex'>
                     <label htmlFor='soil-collector-depth-slider' className='label'>Soil Collector Depth</label>
                     <div id='soil-collector-depth-actual' style={{ height: `${actualSoilCollectorDepth/100*100}px`}}></div>
-                    0 mm
-                    <input name='soil-collector-depth-slider' type='range' orient='vertical' defaultValue='10' min='0' max='100' onChange={handleSoilCollectorDepthSliderChange}></input>
-                    100 mm
-                    <div className='warning-line'></div>
+                    {soilCollectorDepthMin} mm
+                    <input name='soil-collector-depth-slider' type='range' orient='vertical' defaultValue='0' min={soilCollectorDepthMin} max={soilCollectorDepthMax} onChange={handleSoilCollectorDepthSliderChange} ref={soilCollectorDepthSlider}></input>
+                    {soilCollectorDepthMax} mm
+                    <div className='warning-line' style={{ top: `${55+soilCollectorWarning/soilCollectorDepthMax*100}px` }}></div>
                     <button type='button'>Home</button>
                     <div id='soil-collector-direction'>
                         <div>
-                            <input type='radio' name='soil-collector-direction' value='forward' id='soil-collector-forward' defaultChecked />
+                            <input type='radio' name='soil-collector-direction' value='forward' id='soil-collector-forward' defaultChecked ref={soilCollectorForward}/>
                             <label htmlFor='soil-collector-forward' className='label'>Forward</label>
                         </div>
                         <div>
@@ -160,7 +215,7 @@ const SciencePage = () => {
                             <label htmlFor='soil-collector-backwards' className='label'>Backwards</label>
                         </div>
                         <div>
-                            <input type='checkbox' disabled name='soil-collector-on-indicator' id='soil-collector-on-indicator' />
+                            <input type='checkbox' disabled name='soil-collector-on-indicator' id='soil-collector-on-indicator' ref={soilCollectorOnIndicator} />
                             <label htmlFor='soil-collector-on-indicator' className='label'>On</label>
                         </div>
                     </div>
