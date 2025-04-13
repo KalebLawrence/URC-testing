@@ -15,7 +15,8 @@ const Cameras = ({ label, url }) => {
     26, // left
     25, // front
     21, //right
-    -1, //wrist
+    // -1, //wrist - permanent
+    31, // wrist - temp
   ]
 
   // TODO unnamed "camArrayContainer needs some work to be useful"
