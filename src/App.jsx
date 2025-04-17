@@ -150,7 +150,7 @@ const App = () => {
               path="/Cameras"
               element={
                 <div style={styles.cameraGroup}>
-                  <Cameras label="Camera Feed" url="ws://127.0.0.1:8080" />
+                  <Cameras label="Camera Feed" />
                 </div>
               }
             />
