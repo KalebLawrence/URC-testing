@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import SingleCam from './SingleCam';
+import CamControlHeader from './CamControlHeader';
 
 const Cameras = ({ label, url }) => {
   // No idea how react works but need to get the variable (or just hard-coded for now) list of cameras
@@ -8,23 +9,38 @@ const Cameras = ({ label, url }) => {
     return () => {
       
     };
-  }); // Only watch `url`
-
-  // Sorry idk how to do this yet I'll get around to it - Bill
-  const cameras = [
-    26, // left
-    25, // front
-    21, //right
-    // -1, //wrist - permanent
-    31, // wrist - temp
-  ]
+  });
 
   // TODO unnamed "camArrayContainer needs some work to be useful"
+  const [streamingCams, setStreamingCams] = React.useState([]);
+
+  const onStreamRefresh = (cid, starting) => {
+    if (starting) {
+      // Start and add the camera
+      console.log('should have started: ', cid);
+      if (!streamingCams.includes(cid)) {
+        setStreamingCams((prevCams) => [...prevCams, cid]);
+      }
+    } else {
+      // Warn the user before ending the stream
+      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${cid}?`);
+      if (!ret) {
+        return;
+      }
+      // Stop and remove the camera
+      console.log('should have stopped: ', cid);
+      if (streamingCams.includes(cid)) {
+        setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== cid));
+      }
+    }
+  };
+
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <CamControlHeader streamUpdateFunc={onStreamRefresh}></CamControlHeader>
       <div style={styles.camArrayContainer}>
-        {cameras.map((item, index) => (
-          <SingleCam camera_id={item}></SingleCam>
+        {streamingCams.map((item, index) => (
+          <SingleCam key={index} camera_id={item} streamUpdateFunc={onStreamRefresh}></SingleCam>
         ))}
       </div>
     </div>
