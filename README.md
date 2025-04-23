@@ -67,7 +67,7 @@ python3 src/components/Cameras/test_webcam.py
     - [ ] Linear rails
       - raise/lower 
       - visualize position
-    - [ ] Spinning soil collectors
+    - [x] Spinning soil collectors
       - dynamixel
       - speed, direction, on/off
       - visualizing position
