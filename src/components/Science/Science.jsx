@@ -12,7 +12,7 @@ const SciencePage = () => {
     const drillSpeedSlider = useRef(null);
     const drillSpeedInput = useRef(null);
     const drillForward = useRef(null);
-    const soilCollectorDepthSlider = useRef(null);
+    const soilCollectorDepthSlider = useRef(0);
     const soilCollectorPumpInput = useRef(null);
     const soilCollectorOnIndicator = useRef(null);
     const soilCollectorForward = useRef(null);
@@ -114,9 +114,9 @@ const SciencePage = () => {
     }
 
     // Soil Collector Depth Slider
-    var soilCollectorDepthTopicPublisher = new ROSLIB.Topic({
+    const soilCollectorDepthTopicPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/actuator-pos',
+        name: '/science/actuator_pos',
         messageType: 'robot_interfaces/msg/STargetedFloat'
     });
     var soilCollectorDepthTopicListener = new ROSLIB.Topic({
@@ -128,14 +128,16 @@ const SciencePage = () => {
         setActualSoilCollectorDepth(message);
     });
     const handleSoilCollectorDepthSliderChange = (event) => {
-        let msg = new ROSLIB.Message({
-            id: "sc1",
-            pos: event.target.value,
-        });
+        console.log("HELP ME OH MY GOD")
+        const msg = {
+            target: "sc1",
+            data: parseFloat(event.target.value)/100,
+        };
         // soilCollectorDepthTopicPublisher.publish(new ROSLIB.Message(event.target.value));
         //// temporarily manually call function until I can test with rosbridge
         setActualSoilCollectorDepth(event.target.value);
-        soilCollectorDepthTopicPublisher.publish(msg);
+        
+        soilCollectorDepthTopicPublisher.publish(new ROSLIB.Message(msg));
     }
 
     var soilCollectorOnTopicListener = new ROSLIB.Topic({
@@ -237,7 +239,7 @@ const SciencePage = () => {
                             <label htmlFor='soil-collector-on-indicator' className='label'>On</label>
                         </div>
                         <div id='drill-speed-slider' className='horizontal-slider vertical-flex'>
-                        <label htmlFor='drill-speed-slider' className='label'>Drill Speed</label>
+                        <label htmlFor='drill-speed-slider' className='label'>Collector Speed</label>
                         <div className='slider-left-label'>{drillSpeedMin} rpm</div>
                         <div id='drill-speed-actual' style={{ width: `${actualDrillSpeed/drillSpeedMax*200}px`}}></div>
                         <input name='drill-speed-slider' type='range' defaultValue='0' min={0} max={100} onChange={soilCollectorSpeedPublish} ref={soilCollectorSpeedSlider}></input>
