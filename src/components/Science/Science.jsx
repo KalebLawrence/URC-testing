@@ -12,10 +12,11 @@ const SciencePage = () => {
     const drillSpeedSlider = useRef(null);
     const drillSpeedInput = useRef(null);
     const drillForward = useRef(null);
-    const soilCollectorDepthSlider = useRef(null);
+    const soilCollectorDepthSlider = useRef(0);
     const soilCollectorPumpInput = useRef(null);
     const soilCollectorOnIndicator = useRef(null);
     const soilCollectorForward = useRef(null);
+    const soilCollectorSpeedSlider = useRef(0);
     const [actualDrillDepth, setActualDrillDepth] = useState(0);
     const [actualSoilCollectorDepth, setActualSoilCollectorDepth] = useState(0);
     const [actualDrillSpeed, setActualDrillSpeed] = useState(0);
@@ -90,6 +91,12 @@ const SciencePage = () => {
     drillSpeedTopicListener.subscribe((message) => {
         setActualDrillSpeed(message);
     });
+    var soilCollectorSpeedPublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/front_back_scoop/collector_speed',
+        messageType: 'robot_interfaces/msg/TargetedFloat'
+    });
+
     const drillSpeedPublish = () => {
         console.log(drillSpeedSlider.current.value);
         console.log(drillForward.current.checked);
@@ -107,10 +114,10 @@ const SciencePage = () => {
     }
 
     // Soil Collector Depth Slider
-    var soilCollectorDepthTopicPublisher = new ROSLIB.Topic({
+    const soilCollectorDepthTopicPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/soil_collector_depth/publisher',
-        messageType: 'robot_interfaces/msg/DrillDirection' // Int64 and Boolean (direction, 1/true = Forwards, 0/false = Backwards)
+        name: '/science/actuator_pos',
+        messageType: 'robot_interfaces/msg/STargetedFloat'
     });
     var soilCollectorDepthTopicListener = new ROSLIB.Topic({
         ros: ros,
@@ -121,14 +128,16 @@ const SciencePage = () => {
         setActualSoilCollectorDepth(message);
     });
     const handleSoilCollectorDepthSliderChange = (event) => {
+        console.log("HELP ME OH MY GOD")
         const msg = {
-            depth: soilCollectorDepthSlider.current.value,
-            direction: soilCollectorForward.current.checked
-        }
+            target: "sc1",
+            data: parseFloat(event.target.value)/100,
+        };
         // soilCollectorDepthTopicPublisher.publish(new ROSLIB.Message(event.target.value));
         //// temporarily manually call function until I can test with rosbridge
         setActualSoilCollectorDepth(event.target.value);
-        console.log(event.target.value);
+        
+        soilCollectorDepthTopicPublisher.publish(new ROSLIB.Message(msg));
     }
 
     var soilCollectorOnTopicListener = new ROSLIB.Topic({
@@ -154,6 +163,17 @@ const SciencePage = () => {
 
     const handleSoilCollectorPumpFromClick = () => {
         // soilCollectorPumpTopic.publish(new ROSLIB.Message(soilCollectorPumpInput.current.value));
+    }
+
+    const soilCollectorSpeedPublish = () => {
+        console.log(soilCollectorSpeedSlider.current.value / 100);
+        const msg = {
+            data: soilCollectorSpeedSlider.current.value / 100,
+            target: 7
+        }
+        soilCollectorSpeedPublisher.publish(new ROSLIB.Message(msg));
+        //// temporarily manually call function until I can test with rosbridge
+        setActualDrillSpeed(soilCollectorSpeedSlider.current.value);
     }
 
     return (
@@ -218,6 +238,13 @@ const SciencePage = () => {
                             <input type='checkbox' disabled name='soil-collector-on-indicator' id='soil-collector-on-indicator' ref={soilCollectorOnIndicator} />
                             <label htmlFor='soil-collector-on-indicator' className='label'>On</label>
                         </div>
+                        <div id='drill-speed-slider' className='horizontal-slider vertical-flex'>
+                        <label htmlFor='drill-speed-slider' className='label'>Collector Speed</label>
+                        <div className='slider-left-label'>{drillSpeedMin} rpm</div>
+                        <div id='drill-speed-actual' style={{ width: `${actualDrillSpeed/drillSpeedMax*200}px`}}></div>
+                        <input name='drill-speed-slider' type='range' defaultValue='0' min={0} max={100} onChange={soilCollectorSpeedPublish} ref={soilCollectorSpeedSlider}></input>
+                        <div className='slider-right-label'>1 rpm</div>
+                    </div>
                     </div>
                 </div>
                 <div id='collector'>
@@ -227,11 +254,11 @@ const SciencePage = () => {
                     </div>
                     <div id='collector-choices' className='vertical-flex'>
                         <div>
-                            <input type='radio' name='collector-choice' value='1' id='collector-1' defaultChecked />
+                            <input type='radio' name='collector-choice' value={7} id='collector-1' defaultChecked />
                             <label htmlFor='collector-1' className='label'>Collector 1</label>
                         </div>
                         <div>
-                            <input type='radio' name='collector-choice' value='2' id='collector-2' />
+                            <input type='radio' name='collector-choice' value={8} id='collector-2' />
                             <label htmlFor='collector-2' className='label'>Collector 2</label>
                         </div>
                         <button type='button' id='collector-pump-to' onClick={handleSoilCollectorPumpToClick}>Pump to Collector</button>

@@ -15,6 +15,7 @@ const ros = new ROSLIB.Ros({
 const MapPage = () => {
     const [roverPosition, setRoverPosition] = React.useState({latitude: 0, longitude: 0});
     const [markerLocations, setMarkerLocations] = React.useState([]);
+    const [roverPath, setRoverPath] = React.useState([]);
     const [selectedMarker, setSelectedMarker] = React.useState(-1);
     const [isLoaded, setIsLoaded] = React.useState(false);
     const [roverRotation, setRoverOrientation] = React.useState(0);
@@ -34,6 +35,11 @@ const MapPage = () => {
 
     positionListener.subscribe((message) => {
         setRoverPosition({latitude: message.latitude, longitude: message.longitude});
+
+        if(roverPath.length === 0)
+            setRoverPath([[message.latitude, message.longitude]])
+        else
+            setRoverPath([...roverPath, [message.longitude, message.latitude]]);
     }
     );
 
@@ -56,6 +62,15 @@ const MapPage = () => {
             coordinates: markerLocations.map(marker => [marker.longitude, marker.latitude])
         }
     };
+
+    const roverLines = {
+        type: "Feature",
+        properties: {},
+        geometry: {
+            type: "LineString",
+            coordinates: roverPath.map(position => position)
+        }
+    }
 
     useEffect(() => {
         ros.on('connection', () => {
@@ -170,7 +185,7 @@ const MapPage = () => {
                         <Layer
                             id="lineLayer"
                             type="line"
-                            source="lines"
+                            source="polylineLayer"
                             layout={{
                             "line-join": "round",
                             "line-cap": "round"
@@ -182,6 +197,23 @@ const MapPage = () => {
                         />
                     </Source>
                 }
+                {isLoaded &&
+                 <Source id="roverLineSource" type="geojson" data={roverLines}>
+                     <Layer
+                         id="roverLineLayer"
+                         type="line"
+                         source="roverLineSource"
+                         layout={{
+                         "line-join": "round",
+                         "line-cap": "round"
+                         }}
+                         paint={{
+                         "line-color": "rgba(255, 0, 0, 1)",
+                         "line-width": 5
+                         }}
+                     />
+                 </Source>
+                 }
                 {isLoaded && selectedMarker >= 0 &&
                     <Source id="point-source" type="geojson" data={{
                         type: 'FeatureCollection',
@@ -211,7 +243,7 @@ const MapPage = () => {
                     </li>)}
                 </ul>
             </div>
-            {/* {console.log(roverRotation)} */}
+            {console.log(roverLines)}
         </div>
     );
 }
