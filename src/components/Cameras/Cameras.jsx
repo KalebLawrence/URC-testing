@@ -1,81 +1,48 @@
-import React, { useEffect, useRef, useState } from 'react';
-import Draggable from 'react-draggable'; // Ensure proper import
+import React, { useEffect } from 'react';
+import SingleCam from './SingleCam';
+import CamControlHeader from './CamControlHeader';
 
 const Cameras = ({ label, url }) => {
-  const [imageSrc, setImageSrc] = useState(null);
-  const wsRef = useRef(null);
-  const cameraRef = useRef(null);
-
-  // Throw an error if label or url is not provided
-  if (!label || !url) {
-    throw new Error('Both "label" and "url" are required props for Cameras component');
-  }
-
+  // No idea how react works but need to get the variable (or just hard-coded for now) list of cameras
   useEffect(() => {
-    const ws = new WebSocket(url);
-    wsRef.current = ws;
-
-    ws.onopen = () => {
-      console.log('WebSocket connection opened');
-    };
-
-    ws.onmessage = (event) => {
-      console.log('Received frame data');
-      const blob = new Blob([event.data], { type: 'image/jpeg' });
-      const objectUrl = URL.createObjectURL(blob);
-      setImageSrc(objectUrl);
-    };
-
-    ws.onerror = (error) => {
-      console.error('WebSocket error:', error);
-    };
-
-    ws.onclose = () => {
-      console.log('WebSocket closed');
-    };
-
-    // Cleanup WebSocket on component unmount
+    
     return () => {
-      ws.close();
-      if (imageSrc) {
-        URL.revokeObjectURL(imageSrc); // Revoke the object URL when the component unmounts
-      }
+      
     };
-  }, [url]); // Only watch `url`
+  });
 
-  const handleDrag = (e, data) => {
-    const parentRect = cameraRef.current.parentElement.getBoundingClientRect();
-    const cameraRect = cameraRef.current.getBoundingClientRect();
+  // TODO unnamed "camArrayContainer needs some work to be useful"
+  const [streamingCams, setStreamingCams] = React.useState([]);
 
-    let newX = data.x;
-    let newY = data.y;
-
-    // Constrain the movement to within the parent element
-    if (newX < 0) newX = 0;
-    if (newY < 0) newY = 0;
-    if (newX + cameraRect.width > parentRect.width) newX = parentRect.width - cameraRect.width;
-    if (newY + cameraRect.height > parentRect.height) newY = parentRect.height - cameraRect.height;
-
-    // Returning modified position to ensure correct movement constraints
-    return { x: newX, y: newY };
+  const onStreamRefresh = (cid, starting) => {
+    if (starting) {
+      // Start and add the camera
+      console.log('should have started: ', cid);
+      if (!streamingCams.includes(cid)) {
+        setStreamingCams((prevCams) => [...prevCams, cid]);
+      }
+    } else {
+      // Warn the user before ending the stream
+      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${cid}?`);
+      if (!ret) {
+        return;
+      }
+      // Stop and remove the camera
+      console.log('should have stopped: ', cid);
+      if (streamingCams.includes(cid)) {
+        setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== cid));
+      }
+    }
   };
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-      <Draggable bounds="parent" onDrag={handleDrag}>
-        <div ref={cameraRef} style={styles.cameraContainer}>
-          {imageSrc && (
-            <>
-              <img
-                src={imageSrc}
-                alt=""
-                style={styles.cameraView}
-              />
-              <div style={styles.label}>{label}</div>
-            </>
-          )}
-        </div>
-      </Draggable>
+      <CamControlHeader streamUpdateFunc={onStreamRefresh}></CamControlHeader>
+      <div style={styles.camArrayContainer}>
+        {streamingCams.map((item, index) => (
+          <SingleCam key={index} camera_id={item} streamUpdateFunc={onStreamRefresh}></SingleCam>
+        ))}
+      </div>
     </div>
   );
 };
@@ -104,6 +71,9 @@ const styles = {
     color: 'white',
     marginTop: '4px',
   },
+  camArrayContainer: {
+    display:'inline'
+  }
 };
 
 export default Cameras;

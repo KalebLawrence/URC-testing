@@ -190,10 +190,59 @@ Soil Collector
     transition: height;
 }
 
+/* Soil Collector Speed */
+
+#collector-speed-slider > input {
+    width: 200px; 
+    z-index: 1;
+}
+
+#collector-speed {
+    margin-left: 50px;
+}
+
+#collector-speed-actual {
+    background-color: rgb(101, 219, 96);
+    height: 5px;
+    position: absolute;
+    top: 68%;
+    left: 0%;
+    border-radius: 5px;
+    transition: height;
+    z-index: 0;
+}
+
+#collector-speed-actual-label {
+    position: absolute;
+    top: 110%;
+    left: 0%;
+    font-style: italic;
+}
+
+#collector-speed-input {
+    margin-top: 30px;
+    margin-left: -20px;
+}
+
+#collector-speed-input > input {
+    width: 70px;
+    margin-right: 10px;
+}
+
+#collector-speed-input > label {
+    margin-left: 40px;
+    margin-right: 10px;
+}
+
+#collector-speed-direction {
+    margin-left: 40px;
+    margin-top: 10px;
+}
+
 /* Collector */
 
 #collector {
-    margin-left: 140px;
+    margin-left: 60px;
 }
 
 #collector-input > label {
