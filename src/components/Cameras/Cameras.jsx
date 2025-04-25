@@ -1,15 +1,65 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import SingleCam from './SingleCam';
 import CamControlHeader from './CamControlHeader';
+import { Canvas, Rect } from 'fabric';
 
 const Cameras = ({ label, url }) => {
+  const canvasRef = useRef(null);
+  const [canvas, setCanvas] = useState(null);
+
   // No idea how react works but need to get the variable (or just hard-coded for now) list of cameras
   useEffect(() => {
-    
-    return () => {
+    let page = document.getElementById('Page');
+    if (canvasRef.current) {
+      const initCanvas = new Canvas(canvasRef.current, {
+        width: page?.offsetWidth,
+        height: page?.offsetHeight,
+      })
+      initCanvas.renderAll();
+      setCanvas(initCanvas);
       
-    };
-  });
+      return () => {
+        initCanvas.dispose();
+      };
+    }
+  }, []);
+
+  const addCameraBar = (cid) => {
+    if (canvas) {
+      let bar = new Rect({
+        top: 0, left: 0,
+        originX: 'left',
+        originY: 'top',
+        width: 300,
+        height: 200,
+        fill: 'lightgray',
+        name: 'camera'+cid,
+        subTargetCheck: true,
+        minScaleLimit: 0.25,
+        lockScalingFlip: true,
+      })
+      bar.setControlsVisibility({
+        mt: false, mb: false, ml: false, mr: false,
+        tl: false, tr: false, bl: false,
+        mtr: false,
+      })
+      bar.on('moving', () => {
+        let camera = document.getElementById('camera'+cid);
+        if (camera) {
+          camera.style.left = bar.left+'px';
+          camera.style.top = bar.top+'px';
+        }
+      })
+      bar.on('scaling', () => {
+        let camera = document.getElementById('camera'+cid+'_frame');
+        if (camera) {
+          camera.style.width = bar.width*bar.scaleX+'px';
+          camera.style.height = bar.height*bar.scaleY+'px';
+        }
+      })
+      canvas.add(bar);
+    }
+  }
 
   // TODO unnamed "camArrayContainer needs some work to be useful"
   const [streamingCams, setStreamingCams] = React.useState([]);
@@ -20,6 +70,7 @@ const Cameras = ({ label, url }) => {
       console.log('should have started: ', cid);
       if (!streamingCams.includes(cid)) {
         setStreamingCams((prevCams) => [...prevCams, cid]);
+        addCameraBar(cid);
       }
     } else {
       // Warn the user before ending the stream
@@ -31,6 +82,19 @@ const Cameras = ({ label, url }) => {
       console.log('should have stopped: ', cid);
       if (streamingCams.includes(cid)) {
         setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== cid));
+
+        if (canvas) {
+          let object = null;
+          let objects = canvas.getObjects();
+          for (let i = 0; i < objects.length; i++) {
+            if (objects[i].name && objects[i].name === 'camera'+cid) {
+              object = objects[i];
+              break;
+            }
+          }
+          canvas.remove(object);
+        }
+        
       }
     }
   };
@@ -38,9 +102,10 @@ const Cameras = ({ label, url }) => {
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <CamControlHeader streamUpdateFunc={onStreamRefresh}></CamControlHeader>
-      <div style={styles.camArrayContainer}>
+      <div style={styles.camArrayContainer} id='Page'>
+        <canvas id='canvas' ref={canvasRef} />
         {streamingCams.map((item, index) => (
-          <SingleCam key={index} camera_id={item} streamUpdateFunc={onStreamRefresh}></SingleCam>
+          <SingleCam key={index} camera_id={item} streamUpdateFunc={onStreamRefresh} canvas={canvas}></SingleCam>
         ))}
       </div>
     </div>
@@ -72,7 +137,8 @@ const styles = {
     marginTop: '4px',
   },
   camArrayContainer: {
-    display:'inline'
+    display:'block',
+    height: 'calc(100% - 60px)',
   }
 };
 

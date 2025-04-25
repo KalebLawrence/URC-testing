@@ -50,6 +50,7 @@ const styles = {
         padding: '10px',
         backgroundColor: '#333',
         color: '#fff',
+        height: '35px', // total height of 55px
     },
     startButton: {
         padding: '10px 20px',
