@@ -116,7 +116,7 @@ const SciencePage = () => {
     });
     var soilCollectorDepthTopicListener = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/soil_collector_depth/listener',
+        name: '/science/actuator_pos/listener',
         messageType: 'std_msgs/msg/Int64',
     });
     soilCollectorDepthTopicListener.subscribe((message) => {
@@ -156,8 +156,8 @@ const SciencePage = () => {
     });
     var soilCollectorSpeedListener = new ROSLIB.Topic({
         ros: ros,
-        name: '/front_back_scoop/collector_speed/feedback',
-        messageType: 'robot_interfaces/msg/TargetedFloat'
+        name: '/front_back_scoop/collector_speed/listener',
+        messageType: 'std_msgs/msg/Int64',
     });
     soilCollectorSpeedListener.subscribe((message) => {
         setActualCollectorSpeed(message);
