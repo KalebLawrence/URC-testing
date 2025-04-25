@@ -154,6 +154,14 @@ const SciencePage = () => {
         name: '/front_back_scoop/collector_speed',
         messageType: 'robot_interfaces/msg/TargetedFloat'
     });
+    var soilCollectorSpeedListener = new ROSLIB.Topic({
+        ros: ros,
+        name: '/front_back_scoop/collector_speed/feedback',
+        messageType: 'robot_interfaces/msg/TargetedFloat'
+    });
+    soilCollectorSpeedListener.subscribe((message) => {
+        setActualCollectorSpeed(message);
+    });
     const soilCollectorSpeedPublish = () => {
         console.log(soilCollectorSpeedSlider.current.value / 100);
         const msg = {
