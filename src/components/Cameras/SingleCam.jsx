@@ -12,8 +12,6 @@ function getUrl(cid) {
 
 const SingleCam = ({camera_id, streamUpdateFunc, canvas}) => {
     const title = 'cam_' + camera_id
-    console.log('SingleCam: ', camera_id)
-    console.log(streamUpdateFunc)
     return (
         // FIXME needs wrapper
         <div id={'camera'+camera_id} style={styles.container}>

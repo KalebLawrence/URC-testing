@@ -2,10 +2,38 @@ import React, { useEffect, useRef, useState } from 'react';
 import SingleCam from './SingleCam';
 import CamControlHeader from './CamControlHeader';
 import { Canvas, Rect } from 'fabric';
+import ROSLIB from 'roslib';
+
+const ros = new ROSLIB.Ros({ url: "ws://localhost:9090" });
 
 const Cameras = ({ label, url }) => {
   const canvasRef = useRef(null);
   const [canvas, setCanvas] = useState(null);
+
+  const cm_msg = new ROSLIB.Topic({
+    ros,
+    name: '/camera_manager',
+    messageType: 'robot_interfaces/msg/CameraManagerCommand',
+  });
+  
+  useEffect(() => {
+    ros.on('connection', () => {
+      console.log('Cameras connected to ROS!');
+    });
+
+    ros.on('error', (error) => {
+      console.error('Cameras: connection error:', error);
+    });
+
+    ros.on('close', () => {
+      console.log('Cameras: connection closed');
+    });
+
+    return () => {
+      // ros.close();
+      console.log('Cameras: ROS connection closed');
+    };
+  }, []);
 
   // No idea how react works but need to get the variable (or just hard-coded for now) list of cameras
   useEffect(() => {
@@ -72,29 +100,26 @@ const Cameras = ({ label, url }) => {
         setStreamingCams((prevCams) => [...prevCams, cid]);
         addCameraBar(cid);
       }
+
+      const msg = {
+        command_type: 1, // stream start
+        camera_id: parseInt(cid), // current camera
+        quality: 4, // TODO set quality
+        attribute: 100, // targets nothing
+        attr_value: 0 // doesn't matter
+      }
+
+      cm_msg.publish(new ROSLIB.Message(msg));
+      console.log(`tried to publish to start ${cid}`)
     } else {
       // Warn the user before ending the stream
       var ret = window.confirm(`Are you sure you want to stop the stream for camera ${cid}?`);
-      if (!ret) {
-        return;
-      }
-      // Stop and remove the camera
-      console.log('should have stopped: ', cid);
-      if (streamingCams.includes(cid)) {
-        setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== cid));
-
-        if (canvas) {
-          let object = null;
-          let objects = canvas.getObjects();
-          for (let i = 0; i < objects.length; i++) {
-            if (objects[i].name && objects[i].name === 'camera'+cid) {
-              object = objects[i];
-              break;
-            }
-          }
-          canvas.remove(object);
+      if (ret) {
+        // Stop and remove the camera
+        console.log('should have stopped: ', cid);
+        if (streamingCams.includes(cid)) {
+          setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== cid));
         }
-        
       }
     }
   };
