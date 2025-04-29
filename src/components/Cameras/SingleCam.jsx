@@ -23,7 +23,7 @@ const SingleCam = ({camera_id, streamUpdateFunc, canvas}) => {
                     id={'camera'+camera_id+'_frame'}
                 ></iframe>
             </div>
-            <button styles='display:inline-block' onClick={() => streamUpdateFunc(camera_id, false)} style={styles.startButton}>
+            <button styles='display:inline-block' onClick={() => streamUpdateFunc(camera_id, false, 0)} style={styles.startButton}>
                 Stop Stream
             </button>
         </div>

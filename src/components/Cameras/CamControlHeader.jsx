@@ -10,36 +10,83 @@ function new_camera(id, name) {
 
 // Add camera information to this list as you figure them out
 const cameras = [
-    new_camera(-1, 'Wrist Camera'), // MUST BE FIRST
+    new_camera(-1, 'Wrist Camera'),
     new_camera(25, 'Front Bumper'),
     new_camera(26, 'Right Hip'),
     new_camera(21, 'Left Hip'),
     // TODO need the other cameras when people can get them on
 ]
 
+// Copied from settings.hpp
+// lowest, ///< 160x90, 5fps
+//     low, ///< 320x180, 5fps
+//     lowish, ///< 320x180, 10fps
+//     okayish, ///< 640x360, 5fps
+//     okay, ///< 640x360, 10fps
+//     okayer, ///< 640x360, 15fps
+//     medium, ///< 1280x720, 10fps
+//     mediumish, ///< 1280x720, 15fps
+//     highish, ///< 1920x1080, 5fps
+//     high, ///< 1920x1080, 10fps
+//     higher, ///< 1920x1080, 15fps
+//     highest ///< 1920x1080, 20fps
+
+const qualities = [
+  'lowest (160x90, 5fps)',
+  'low (320x180, 5fps)',
+  'lowish (320x180, 10fps)',
+  'okayish (640x360, 5fps)',
+  'okay (640x360, 10fps)',
+  'okayer (640x360, 15fps)',
+  'medium (1280x720, 10fps)',
+  'mediumish (1280x720, 15fps)',
+  'highish (1920x1080, 5fps)',
+  'high (1920x1080, 10fps)',
+  'higher (1920x1080, 15fps)',
+  'highest (1920x1080, 20fps)'
+]
+
 const CamControlHeader = ({streamUpdateFunc}) => {
-    var selectedCameraId = cameras[0].id; // Default to the first camera (will be the one displayed in the list)
-    return (
-        <div style={styles.headerContainer}>
-            {/* Dropdown list of available cameras */}
-            <select 
-                onChange={(e) => {
-                    selectedCameraId = e.target.value;
-                }}>
-                {cameras.map((camera, index) => (
-                    <option key={index} value={camera.id}>
-                        {camera.name + ' (' + camera.id + ')'}
-                        {camera.f ? ' (on)' : ' (off)'}
-                    </option>
-                ))}
-            </select>
-            {/* Dropdown for camera quality */}
-            {/* TODO need numeric warning Button for STREAM starting (quality based) */}
-            <button onClick={() => streamUpdateFunc(selectedCameraId, true)} style={styles.startButton}>
-                Start Stream
-            </button>
-        </div>
-    );
+  var selectedCameraId = cameras[0].id; // Default to the first camera (will be the one displayed in the list)
+  var currentQuality = 0; // Just start at 0 because yeah
+  return (
+    <div style={styles.headerContainer}>
+      {/* Dropdown list of available cameras */}
+      <div>
+        <div>Camera</div>
+        <select 
+          onChange={(e) => {
+            selectedCameraId = e.target.value;
+          }}>
+          {cameras.map((camera, index) => (
+            <option key={index} value={camera.id}>
+              {camera.name + ' (' + camera.id + ')'}
+              {/* {camera.f ? ' (on)' : ' (off)'} */}
+            </option>
+          ))}
+        </select>
+      </div>
+      {/* Dropdown list for selecting camera quality */}
+      <div>
+        <div>Quality</div>
+        <select
+          onChange={(e) => {
+            currentQuality = e.target.value;
+            console.log(currentQuality)
+          }}>
+          {qualities.map((quality, index) => (
+            <option key={quality} value={index}>
+              {quality} {/* Display the quality description */}
+            </option>
+          ))}
+        </select>
+      </div>
+      {/* TODO need numeric warning Button for STREAM starting (quality based) */}
+      <button onClick={() => streamUpdateFunc(selectedCameraId, true, currentQuality)} style={styles.startButton}>
+        Start Stream
+      </button>
+    </div>
+  );
 }
 
 const styles = {

@@ -3,6 +3,7 @@ import SingleCam from './SingleCam';
 import CamControlHeader from './CamControlHeader';
 import { Canvas, Rect } from 'fabric';
 import ROSLIB from 'roslib';
+import { attribute } from 'three/tsl';
 
 const ros = new ROSLIB.Ros({ url: "ws://localhost:9090" });
 
@@ -89,39 +90,61 @@ const Cameras = ({ label, url }) => {
     }
   }
 
-  // TODO unnamed "camArrayContainer needs some work to be useful"
+  const removeCameraBar = (cid) => {
+    if (canvas) {
+      const objects = canvas.getObjects();
+      const barToRemove = objects.find(obj => obj.name === 'camera' + cid);
+      if (barToRemove) {
+        canvas.remove(barToRemove);
+        canvas.renderAll();
+      }
+    }
+  }
+
   const [streamingCams, setStreamingCams] = React.useState([]);
 
-  const onStreamRefresh = (cid, starting) => {
+  const onStreamRefresh = (cid, starting, reqQuality) => {
+    // const effcid = cid == -1 ? 40 : cid; // Don't wanna handle -1 in the array
+    const effcid = parseInt(cid);
     if (starting) {
       // Start and add the camera
-      console.log('should have started: ', cid);
-      if (!streamingCams.includes(cid)) {
-        setStreamingCams((prevCams) => [...prevCams, cid]);
-        addCameraBar(cid);
+      if (!streamingCams.includes(effcid)) {
+        setStreamingCams((prevCams) => [...prevCams, effcid]);
+        addCameraBar(effcid);
       }
 
       const msg = {
         command_type: 1, // stream start
-        camera_id: parseInt(cid), // current camera
-        quality: 4, // TODO set quality
+        camera_id: effcid, // current camera
+        quality: reqQuality, // TODO set quality
         attribute: 100, // targets nothing
         attr_value: 0 // doesn't matter
       }
 
       cm_msg.publish(new ROSLIB.Message(msg));
-      console.log(`tried to publish to start ${cid}`)
     } else {
       // Warn the user before ending the stream
-      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${cid}?`);
+      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${effcid}?`);
       if (ret) {
         // Stop and remove the camera
-        console.log('should have stopped: ', cid);
-        if (streamingCams.includes(cid)) {
-          setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== cid));
+        if (streamingCams.includes(effcid)) {
+          setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== effcid));
+          removeCameraBar(effcid);
         }
+
+        const msg = {
+          command_type: 3, // stream stop
+          camera_id: effcid, // current camera
+          quality: 0, // irrelevant
+          attribute: 100, // targets nothing
+          attr_value: 0 // doesn't matter
+        }
+
+        cm_msg.publish(new ROSLIB.Message(msg));
       }
     }
+
+    console.log(streamingCams)
   };
 
   return (
