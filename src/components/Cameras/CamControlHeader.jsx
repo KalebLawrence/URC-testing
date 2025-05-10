@@ -1,6 +1,7 @@
 /**
  * Component for starting cameras efficiently
  */
+import React from 'react'
 
 // Returns camera of form {id, }
 function new_camera(id, name) {
@@ -15,6 +16,9 @@ const cameras = [
     new_camera(26, 'Right Hip'),
     new_camera(21, 'Left Hip'),
     // TODO need the other cameras when people can get them on
+
+    // XXX remove test cameras
+    new_camera(31, 'Common lab test camera'),
 ]
 
 // Copied from settings.hpp
@@ -47,8 +51,10 @@ const qualities = [
 ]
 
 const CamControlHeader = ({streamUpdateFunc}) => {
-  var selectedCameraId = cameras[0].id; // Default to the first camera (will be the one displayed in the list)
-  var currentQuality = 0; // Just start at 0 because yeah
+  const [selectedCameraId, setSelectedCameraId] = React.useState(cameras[0].id); // Default to the first camera (will be the one displayed in the list)
+  const [currentQuality, setCurrentQuality] = React.useState(0);
+
+  // var currentQuality = 0; // Just start at 0 because yeah
   return (
     <div style={styles.headerContainer}>
       {/* Dropdown list of available cameras */}
@@ -56,7 +62,7 @@ const CamControlHeader = ({streamUpdateFunc}) => {
         <div>Camera</div>
         <select 
           onChange={(e) => {
-            selectedCameraId = e.target.value;
+            setSelectedCameraId(parseInt(e.target.value))
           }}>
           {cameras.map((camera, index) => (
             <option key={index} value={camera.id}>
@@ -71,8 +77,8 @@ const CamControlHeader = ({streamUpdateFunc}) => {
         <div>Quality</div>
         <select
           onChange={(e) => {
-            currentQuality = e.target.value;
-            console.log(currentQuality)
+            setCurrentQuality(parseInt(e.target.value))
+            console.log(`Cameras will be set to quality ${e.target.value}: ${qualities[parseInt(e.target.value)]}`)
           }}>
           {qualities.map((quality, index) => (
             <option key={quality} value={index}>
@@ -82,7 +88,16 @@ const CamControlHeader = ({streamUpdateFunc}) => {
         </select>
       </div>
       {/* TODO need numeric warning Button for STREAM starting (quality based) */}
-      <button onClick={() => streamUpdateFunc(selectedCameraId, true, currentQuality)} style={styles.startButton}>
+      <button onClick={() => {
+        if (currentQuality >= 6) {
+          var ret = window.confirm(`Starting a stream at quality ${currentQuality} (${qualities[currentQuality]}) may cause performance issues. Are you sure you want to continue?`);
+          if (!ret) {
+            return; // User cancelled
+          }
+        }
+        streamUpdateFunc(selectedCameraId, true, currentQuality)
+      }}
+        style={styles.startButton}>
         Start Stream
       </button>
     </div>

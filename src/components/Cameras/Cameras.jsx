@@ -3,9 +3,10 @@ import SingleCam from './SingleCam';
 import CamControlHeader from './CamControlHeader';
 import { Canvas, Rect } from 'fabric';
 import ROSLIB from 'roslib';
-import { attribute } from 'three/tsl';
 
 const ros = new ROSLIB.Ros({ url: "ws://localhost:9090" });
+const stream_start = 1;
+const stream_stop = 3;
 
 const Cameras = ({ label, url }) => {
   const canvasRef = useRef(null);
@@ -74,6 +75,7 @@ const Cameras = ({ label, url }) => {
       })
       bar.on('moving', () => {
         let camera = document.getElementById('camera'+cid);
+        console.log('camera'+cid)
         if (camera) {
           camera.style.left = bar.left+'px';
           camera.style.top = bar.top+'px';
@@ -104,24 +106,32 @@ const Cameras = ({ label, url }) => {
   const [streamingCams, setStreamingCams] = React.useState([]);
 
   const onStreamRefresh = (cid, starting, reqQuality) => {
-    // const effcid = cid == -1 ? 40 : cid; // Don't wanna handle -1 in the array
-    const effcid = parseInt(cid);
+    const effcid = cid === -1 ? 40 : cid; // Don't wanna handle -1 in the array
+    // TODO Case for IP cam because this one is different
     if (starting) {
       // Start and add the camera
       if (!streamingCams.includes(effcid)) {
         setStreamingCams((prevCams) => [...prevCams, effcid]);
-        addCameraBar(effcid);
+        addCameraBar(cid); // This uses raw cid because it matches the div name on special cases (-1, ...)
       }
 
+      // TODO cover case (just downsize it to 640x360) of starting realsense too high (it's 848x480)
+
+      // Publish the message anyway for safety
       const msg = {
-        command_type: 1, // stream start
-        camera_id: effcid, // current camera
-        quality: reqQuality, // TODO set quality
-        attribute: 100, // targets nothing
+        command_type: stream_start, // stream start
+        camera_id: cid, // current camera
+        quality: reqQuality, // Set quality as passed
+        attribute: 100, // doesn't matter
         attr_value: 0 // doesn't matter
       }
 
+      console.log(msg)
+      console.log(typeof(cid))
+
       cm_msg.publish(new ROSLIB.Message(msg));
+
+      console.log(`published ${cid} start at quality ${reqQuality} `)
     } else {
       // Warn the user before ending the stream
       var ret = window.confirm(`Are you sure you want to stop the stream for camera ${effcid}?`);
@@ -133,10 +143,10 @@ const Cameras = ({ label, url }) => {
         }
 
         const msg = {
-          command_type: 3, // stream stop
+          command_type: stream_stop, // stream stop
           camera_id: effcid, // current camera
           quality: 0, // irrelevant
-          attribute: 100, // targets nothing
+          attribute: 100, // doesn't matter
           attr_value: 0 // doesn't matter
         }
 
@@ -151,9 +161,15 @@ const Cameras = ({ label, url }) => {
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <CamControlHeader streamUpdateFunc={onStreamRefresh}></CamControlHeader>
       <div style={styles.camArrayContainer} id='Page'>
-        <canvas id='canvas' ref={canvasRef} />
+        <canvas id='canvas' ref={canvasRef}/>
         {streamingCams.map((item, index) => (
-          <SingleCam key={index} camera_id={item} streamUpdateFunc={onStreamRefresh} canvas={canvas}></SingleCam>
+          <SingleCam
+            key={index}
+            camera_id={item}
+            streamUpdateFunc={onStreamRefresh}
+            cm_ros_interface={cm_msg}
+            canvas={canvas}>
+          </SingleCam>
         ))}
       </div>
     </div>
@@ -172,7 +188,6 @@ const styles = {
     overflow: 'hidden',
     textAlign: 'center',
     cursor: 'move',
-    // position: 'absolute', // Make sure the container is positioned absolutely within its parent
   },
   cameraView: {
     objectFit: 'cover',
