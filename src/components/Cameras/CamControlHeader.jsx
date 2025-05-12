@@ -11,6 +11,7 @@ function new_camera(id, name) {
 
 // Add camera information to this list as you figure them out
 const cameras = [
+    new_camera(-2, 'Fisheye'),
     new_camera(-1, 'Wrist Camera'),
     new_camera(25, 'Front Bumper'),
     new_camera(26, 'Right Hip'),

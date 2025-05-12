@@ -106,8 +106,16 @@ const Cameras = ({ label, url }) => {
   const [streamingCams, setStreamingCams] = React.useState([]);
 
   const onStreamRefresh = (cid, starting, reqQuality) => {
-    const effcid = cid === -1 ? 40 : cid; // Don't wanna handle -1 in the array
-    // TODO Case for IP cam because this one is different
+    // const effcid = cid === -1 ? 40 : cid; // Don't wanna handle -1 in the array
+    var tmp = cid;
+
+    if (cid === -1) {
+      tmp = 40; // Realsense array number
+    } else if (cid === -2) {
+      tmp = 80; // Fisheye array number
+    }
+
+    const effcid = tmp;
     if (starting) {
       // Start and add the camera
       if (!streamingCams.includes(effcid)) {
@@ -139,12 +147,12 @@ const Cameras = ({ label, url }) => {
         // Stop and remove the camera
         if (streamingCams.includes(effcid)) {
           setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== effcid));
-          removeCameraBar(effcid);
+          removeCameraBar(cid);
         }
 
         const msg = {
           command_type: stream_stop, // stream stop
-          camera_id: effcid, // current camera
+          camera_id: cid, // current camera
           quality: 0, // irrelevant
           attribute: 100, // doesn't matter
           attr_value: 0 // doesn't matter

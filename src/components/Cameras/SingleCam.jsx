@@ -13,6 +13,8 @@ function getUrl(cid) {
   console.log(`id: ${cid}, type: ${typeof(cid)}`)
   if (cid === -1) {
     return "http://192.168.1.69:8889/wrist"
+  } else if (cid === -2) {
+    return "http://192.168.1.69:8889/fisheye"
   } else if (cid >= 0) {
     return "http://192.168.1.69:8889/logi" + cid
   } else {
@@ -40,18 +42,14 @@ const resolutions = [
 function flip(cid, axis) {
   let camera = document.getElementById('camera'+cid+'_frame');
   if (camera) {
-    let scaley = Number(camera.getAttribute('data-scaley'));
-    let scalex = Number(camera.getAttribute('data-scalex'));
-    if (axis === 'y') {
-      scaley *= -1;
-      camera.setAttribute('data-scaley', scaley);
+    if (camera.style.transform === '') {
+      camera.style.transform = 'rotate(180deg)';
+      console.log('flipped ', cid);
+    } else {
+      camera.style.transform = '';
+      console.log('unflipped ', cid)
     }
-    if (axis === 'x') {
-      scalex *= -1;
-      camera.setAttribute('data-scalex', scalex);
-    }
-    camera.style.transform = 'scaleY(' + scaley + ') scaleX(' + scalex + ')';
-    }
+  }
 }
 
 const SingleCam = ({
@@ -64,12 +62,17 @@ const SingleCam = ({
     console.error(`cm_ros_interface is not defined in SingleCam ${camera_id} component - settings will not be available`);
   }
 
+  // Realsense is hidden in index 40
   if (camera_id === 40) {
     camera_id = -1; // Realsense special case
     console.log('Changing camera_id to -1 for Realsense special case');
   }
 
-  // TODO IP cam case
+  // Fisheye is hidden in index 80
+  if (camera_id === 80) {
+    camera_id = -2;
+    console.log('Changine camera_id to -2 for fisheye special case');
+  }
 
   // TODO see if we can pass in the current quality from the parent component to default these correctly
   const [desired_fps, setDesiredFps] = React.useState('15');
@@ -133,7 +136,8 @@ const SingleCam = ({
     <div id={'camera' + camera_id} style={styles.container}>
       <div>
         <iframe
-          style={styles.frameStyle}
+          // style={styles.frameStyle}
+          style={camera_id === -2 ? styles.squareFrameStyle : styles.frameStyle}
           title={title}
           src={getUrl(camera_id)}
           id={'camera' + camera_id + '_frame'}
@@ -141,6 +145,7 @@ const SingleCam = ({
           data-scaley='1'
         ></iframe>
       </div>
+
       {/* Controls for the camera */}
       <div>
         {/* First row of controls */}
@@ -210,11 +215,8 @@ const SingleCam = ({
       </div>
 
       {/* Flip buttons */}
-      <button onClick={() => flip(camera_id, 'y')} style={styles.utilityButton}>
-          FlipY
-      </button>
-      <button onClick={() => flip(camera_id, 'x')} style={styles.utilityButton}>
-          FlipX
+      <button onClick={() => flip(camera_id)} style={styles.utilityButton}>
+          Flip
       </button>
     </div>
   );
@@ -232,9 +234,13 @@ const styles = {
     borderRadius: '6px',
   },
   frameStyle: {
-    width: '300px',
-    height: '200px',
+    width: '320px',
+    height: '180px',
     // background: 'linear-gradient(90deg,rgba(42, 123, 155, 1) 0%, rgba(87, 199, 133, 1) 50%, rgba(237, 221, 83, 1) 100%)',
+  },
+  squareFrameStyle: {
+    width: '300px',
+    height: '300px',
   },
   // button: {
   //   display: 'inline-block',
