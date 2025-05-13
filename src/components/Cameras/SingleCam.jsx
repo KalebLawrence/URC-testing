@@ -39,7 +39,7 @@ const resolutions = [
   make_res_obj('1920x1080', 10) // highish/high/higher/highest
 ]
 
-function flip(cid, axis) {
+function flip(cid) {
   let camera = document.getElementById('camera'+cid+'_frame');
   if (camera) {
     if (camera.style.transform === '') {
@@ -141,8 +141,6 @@ const SingleCam = ({
           title={title}
           src={getUrl(camera_id)}
           id={'camera' + camera_id + '_frame'}
-          data-scalex='1'
-          data-scaley='1'
         ></iframe>
       </div>
 
@@ -206,18 +204,18 @@ const SingleCam = ({
           </button>
         </div>
 
-        {/* Hardware Restart button */}
+        {/* Third row */}
         <div style={{ marginTop: '8px' }}>
+          {/* Hardware restart */}
           <button style={styles.hwResetButton} onClick={() => hardwareRestart()}>
             Hardware Restart
           </button>
+          {/* Flip buttons */}
+          <button onClick={() => flip(camera_id)} style={styles.utilityButton}>
+            Flip
+          </button>
         </div>
       </div>
-
-      {/* Flip buttons */}
-      <button onClick={() => flip(camera_id)} style={styles.utilityButton}>
-          Flip
-      </button>
     </div>
   );
 }

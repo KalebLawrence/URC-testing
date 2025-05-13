@@ -60,8 +60,9 @@ const Cameras = ({ label, url }) => {
         top: 0, left: 0,
         originX: 'left',
         originY: 'top',
-        width: 300,
-        height: 200,
+        width: cid === -2 ? 300 : 320,
+        height: cid === -2 ? 300: 180,
+        // TODO fill blank or removed at some point
         fill: 'lightgray',
         name: 'camera'+cid,
         subTargetCheck: true,

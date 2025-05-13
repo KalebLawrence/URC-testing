@@ -9,13 +9,17 @@ function new_camera(id, name) {
     return { id, name, f };
 }
 
+const front_id = 25;
+const r_hip_id = 26;
+const l_hip_id = 21;
+
 // Add camera information to this list as you figure them out
 const cameras = [
     new_camera(-2, 'Fisheye'),
     new_camera(-1, 'Wrist Camera'),
-    new_camera(25, 'Front Bumper'),
-    new_camera(26, 'Right Hip'),
-    new_camera(21, 'Left Hip'),
+    new_camera(front_id, 'Front Bumper'),
+    new_camera(r_hip_id, 'Right Hip'),
+    new_camera(l_hip_id, 'Left Hip'),
     // TODO need the other cameras when people can get them on
 
     // XXX remove test cameras
@@ -88,7 +92,33 @@ const CamControlHeader = ({streamUpdateFunc}) => {
           ))}
         </select>
       </div>
-      {/* TODO need numeric warning Button for STREAM starting (quality based) */}
+
+      <button onClick={() => {
+        // Start the three drive cameras
+        streamUpdateFunc(front_id, true, 2);
+        streamUpdateFunc(l_hip_id, true, 2);
+        streamUpdateFunc(r_hip_id, true, 2);
+
+        // Move the cameras
+        // FIXME elements don't exist yet find some stuff
+        let front = document.getElementById('camera'+front_id);
+        let l_hip = document.getElementById('camera'+l_hip_id);
+        let r_hip = document.getElementById('camera'+r_hip_id);
+      }}
+        style={styles.startButton}>
+        Driver
+      </button>
+
+      <button onClick={() => {
+
+        // Move their elements
+
+      }}
+        style={styles.startButton}>
+        Manipulator
+      </button>
+
+      {/* Numeric warning Button for STREAM starting (quality based) */}
       <button onClick={() => {
         if (currentQuality >= 6) {
           var ret = window.confirm(`Starting a stream at quality ${currentQuality} (${qualities[currentQuality]}) may cause performance issues. Are you sure you want to continue?`);
