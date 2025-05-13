@@ -1,46 +1,184 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import SingleCam from './SingleCam';
 import CamControlHeader from './CamControlHeader';
+import { Canvas, Rect } from 'fabric';
+import ROSLIB from 'roslib';
+
+const ros = new ROSLIB.Ros({ url: "ws://localhost:9090" });
+const stream_start = 1;
+const stream_stop = 3;
 
 const Cameras = ({ label, url }) => {
+  const canvasRef = useRef(null);
+  const [canvas, setCanvas] = useState(null);
+
+  const cm_msg = new ROSLIB.Topic({
+    ros,
+    name: '/camera_manager',
+    messageType: 'robot_interfaces/msg/CameraManagerCommand',
+  });
+  
+  useEffect(() => {
+    ros.on('connection', () => {
+      console.log('Cameras connected to ROS!');
+    });
+
+    ros.on('error', (error) => {
+      console.error('Cameras: connection error:', error);
+    });
+
+    ros.on('close', () => {
+      console.log('Cameras: connection closed');
+    });
+
+    return () => {
+      // ros.close();
+      console.log('Cameras: ROS connection closed');
+    };
+  }, []);
+
   // No idea how react works but need to get the variable (or just hard-coded for now) list of cameras
   useEffect(() => {
-    
-    return () => {
+    let page = document.getElementById('Page');
+    if (canvasRef.current) {
+      const initCanvas = new Canvas(canvasRef.current, {
+        width: page?.offsetWidth,
+        height: page?.offsetHeight,
+      })
+      initCanvas.renderAll();
+      setCanvas(initCanvas);
       
-    };
-  });
+      return () => {
+        initCanvas.dispose();
+      };
+    }
+  }, []);
 
-  // TODO unnamed "camArrayContainer needs some work to be useful"
-  const [streamingCams, setStreamingCams] = React.useState([]);
+  const addCameraBar = (cid) => {
+    if (canvas) {
+      let bar = new Rect({
+        top: 0, left: 0,
+        originX: 'left',
+        originY: 'top',
+        width: cid === -2 ? 300 : 320,
+        height: cid === -2 ? 300: 180,
+        // TODO fill blank or removed at some point
+        fill: 'lightgray',
+        name: 'camera'+cid,
+        subTargetCheck: true,
+        minScaleLimit: 0.25,
+        lockScalingFlip: true,
+      })
+      bar.setControlsVisibility({
+        mt: false, mb: false, ml: false, mr: false,
+        tl: false, tr: false, bl: false,
+        mtr: false,
+      })
+      bar.on('moving', () => {
+        let camera = document.getElementById('camera'+cid);
+        console.log('camera'+cid)
+        if (camera) {
+          camera.style.left = bar.left+'px';
+          camera.style.top = bar.top+'px';
+        }
+      })
+      bar.on('scaling', () => {
+        let camera = document.getElementById('camera'+cid+'_frame');
+        if (camera) {
+          camera.style.width = bar.width*bar.scaleX+'px';
+          camera.style.height = bar.height*bar.scaleY+'px';
+        }
+      })
+      canvas.add(bar);
+    }
+  }
 
-  const onStreamRefresh = (cid, starting) => {
-    if (starting) {
-      // Start and add the camera
-      console.log('should have started: ', cid);
-      if (!streamingCams.includes(cid)) {
-        setStreamingCams((prevCams) => [...prevCams, cid]);
-      }
-    } else {
-      // Warn the user before ending the stream
-      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${cid}?`);
-      if (!ret) {
-        return;
-      }
-      // Stop and remove the camera
-      console.log('should have stopped: ', cid);
-      if (streamingCams.includes(cid)) {
-        setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== cid));
+  const removeCameraBar = (cid) => {
+    if (canvas) {
+      const objects = canvas.getObjects();
+      const barToRemove = objects.find(obj => obj.name === 'camera' + cid);
+      if (barToRemove) {
+        canvas.remove(barToRemove);
+        canvas.renderAll();
       }
     }
+  }
+
+  const [streamingCams, setStreamingCams] = React.useState([]);
+
+  const onStreamRefresh = (cid, starting, reqQuality) => {
+    // const effcid = cid === -1 ? 40 : cid; // Don't wanna handle -1 in the array
+    var tmp = cid;
+
+    if (cid === -1) {
+      tmp = 40; // Realsense array number
+    } else if (cid === -2) {
+      tmp = 80; // Fisheye array number
+    }
+
+    const effcid = tmp;
+    if (starting) {
+      // Start and add the camera
+      if (!streamingCams.includes(effcid)) {
+        setStreamingCams((prevCams) => [...prevCams, effcid]);
+        addCameraBar(cid); // This uses raw cid because it matches the div name on special cases (-1, ...)
+      }
+
+      // TODO cover case (just downsize it to 640x360) of starting realsense too high (it's 848x480)
+
+      // Publish the message anyway for safety
+      const msg = {
+        command_type: stream_start, // stream start
+        camera_id: cid, // current camera
+        quality: reqQuality, // Set quality as passed
+        attribute: 100, // doesn't matter
+        attr_value: 0 // doesn't matter
+      }
+
+      console.log(msg)
+      console.log(typeof(cid))
+
+      cm_msg.publish(new ROSLIB.Message(msg));
+
+      console.log(`published ${cid} start at quality ${reqQuality} `)
+    } else {
+      // Warn the user before ending the stream
+      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${effcid}?`);
+      if (ret) {
+        // Stop and remove the camera
+        if (streamingCams.includes(effcid)) {
+          setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== effcid));
+          removeCameraBar(cid);
+        }
+
+        const msg = {
+          command_type: stream_stop, // stream stop
+          camera_id: cid, // current camera
+          quality: 0, // irrelevant
+          attribute: 100, // doesn't matter
+          attr_value: 0 // doesn't matter
+        }
+
+        cm_msg.publish(new ROSLIB.Message(msg));
+      }
+    }
+
+    console.log(streamingCams)
   };
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <CamControlHeader streamUpdateFunc={onStreamRefresh}></CamControlHeader>
-      <div style={styles.camArrayContainer}>
+      <div style={styles.camArrayContainer} id='Page'>
+        <canvas id='canvas' ref={canvasRef}/>
         {streamingCams.map((item, index) => (
-          <SingleCam key={index} camera_id={item} streamUpdateFunc={onStreamRefresh}></SingleCam>
+          <SingleCam
+            key={index}
+            camera_id={item}
+            streamUpdateFunc={onStreamRefresh}
+            cm_ros_interface={cm_msg}
+            canvas={canvas}>
+          </SingleCam>
         ))}
       </div>
     </div>
@@ -59,7 +197,6 @@ const styles = {
     overflow: 'hidden',
     textAlign: 'center',
     cursor: 'move',
-    // position: 'absolute', // Make sure the container is positioned absolutely within its parent
   },
   cameraView: {
     objectFit: 'cover',
@@ -72,7 +209,8 @@ const styles = {
     marginTop: '4px',
   },
   camArrayContainer: {
-    display:'inline'
+    display:'block',
+    height: 'calc(100% - 60px)',
   }
 };
 
