@@ -1,12 +1,14 @@
 import rclpy
 from rclpy.node import Node
+import matplotlib.pyplot as plt
+import os
 
 from robot_interfaces.msg import SpectrometerData
 
 class MinimalSubscriber(Node):
     
     def __init__(self):
-        super().init()
+        super().__init__("MinimalSubscriber")
         self.subscription = self.create_subscription(
             SpectrometerData,
             '/spectrometer/result',
@@ -15,8 +17,24 @@ class MinimalSubscriber(Node):
         )
         
     def subscriber_callback(self, msg):
-        self.get_logger.info(msg.data)
+        if(not msg.is_successful):
+            return
 
+        # Graphing the spectrometer results
+        plt.plot(msg.wavelengths, msg.intensities)
+        plt.title("Spectrometer Data")
+        plt.xlabel("Wavelength (nm)")
+        plt.ylabel("Intensity (a.u.)")
+        plt.xlim([msg.wavelengths[0], msg.wavelengths[-1]])
+        plt.ylim([0, max(msg.intensities) * 1.1])
+        plt.grid()
+        
+        # Saving plot to Desktop for easy access
+        plt.savefig(os.path.join(os.path.expanduser("~"), "Desktop", "spectrometer_data.png"))
+        
+        # Saving image to react for GUI access
+        plt.savefig("../../../public/spectrometer_data.png")
+        print("Saved both")
 
 def main(args=None):
     rclpy.init(args=args)

@@ -294,12 +294,13 @@ const SciencePage = () => {
             <div id='spectrometer-buttons' className='vertical-flex'>
                 <label className='label'>Spectrometer</label>
                 <button type='button' id='spectrometer-collect-button'>Spectrometer Collect Data</button>
-                <button type='button' id='spectrometer-graph-button'>Spectrometer Graph Data</button>
-                <button type='button' id='spectrometer-save-button'>Spectrometer Save Data</button>
                 <div id='lightbulb'>
                     <input type='checkbox' name='lightbulb-on-indicator' id='lightbulb-on-indicator' />
                     <label htmlFor='lightbulb-on-indicator' className='label'>Lightbulb On/Off</label>
                 </div>
+            </div>
+            <div id='spectrometer-data' className='vertical-flex'>
+                <img src={process.env.PUBLIC_URL + '/spectrometer_data.png'} alt="Spectrometer Data" />
             </div>
         </div>
     );
