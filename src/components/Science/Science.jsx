@@ -125,13 +125,14 @@ const SciencePage = () => {
         setActualSoilCollectorDepth(message);
     });
     const handleSoilCollectorDepthSliderChange = (event) => {
-        console.log("HELP ME OH MY GOD")
+        console.log(event.target.value / 100);
         const msg = {
-            depth: soilCollectorDepthSlider.current.value,
-            direction: soilCollectorForward.current.checked
+            data: soilCollectorDepthSlider.current.value / 100,
+            target: currentCollector === 7 ? "sc1" : "sc2"
         }
         // soilCollectorDepthTopicPublisher.publish(new ROSLIB.Message(event.target.value));
         //// temporarily manually call function until I can test with rosbridge
+        console.log(msg);
         setActualSoilCollectorDepth(event.target.value);
         
         soilCollectorDepthTopicPublisher.publish(new ROSLIB.Message(msg));
@@ -174,51 +175,33 @@ const SciencePage = () => {
     }
 
     // Soil Collector Pumps
-    var soilCollectorPumpToTopicPublisher = new ROSLIB.Topic({
+    var soilCollectorPumpTopicPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/soil_collector/pump_to',
-        messageType: 'robot_interfaces/msg/ScienceGui' // Int64 and Boolean (boolVal, 0/false = Collector1, 1/true = Collector2)
+        name: '/science/pump_in_out/milliliters',
+        messageType: 'robot_interfaces/msg/TargetedFloat'
     });
-    var soilCollectorPumpFromTopicPublisher = new ROSLIB.Topic({
-        ros: ros,
-        name: '/science/soil_collector/pump_from',
-        messageType: 'robot_interfaces/msg/ScienceGui' // Int64 and Boolean (boolVal, 0/false = Collector1, 1/true = Collector2)
-    });
+
     const handleSoilCollectorPumpToClick = () => {
+        console.log(typeof soilCollectorPumpInput.current.value);
         const msg = {
-            numVal: soilCollectorPumpInput.current.value,
-            boolVal: !collector1.current.checked
+            data: parseFloat(soilCollectorPumpInput.current.value),
+            target: currentCollector === 7 ? 2 : 3
         }
-        console.log(msg);
-        // soilCollectorPumpToTopicPublisher.publish(new ROSLIB.Message(msg));
+        soilCollectorPumpTopicPublisher.publish(new ROSLIB.Message(msg));
     }
     const handleSoilCollectorPumpFromClick = () => {
         const msg = {
-            numVal: soilCollectorPumpInput.current.value,
-            boolVal: !collector1.current.checked
+            data: parseFloat(soilCollectorPumpInput.current.value),
+            target: currentCollector === 7 ? 4 : 6
         }
-        console.log(msg);
-        // soilCollectorPumpFromTopicPublisher.publish(new ROSLIB.Message(msg));
+        soilCollectorPumpTopicPublisher.publish(new ROSLIB.Message(msg));
     }
-
-    // Cuvette
-    var cuvetteBaeyerTopicPublisher = new ROSLIB.Topic({
-        ros: ros,
-        name: '/science/cuvette/baeyer',
-        messageType: 'std_msgs/msg/Int64',
-    });
-    var cuvetteHClTopicPublisher = new ROSLIB.Topic({
-        ros: ros,
-        name: '/science/cuvette/hcl',
-        messageType: 'std_msgs/msg/Int64',
-    });
     const handleBaeyerClick = () => {
-        console.log(baeyerInput.current.value);
-        // cuvetteBaeyerTopicPublisher.publish(new ROSLIB.Message(baeyerInput.current.value));
-    }
-    const handleHClClick = () => {
-        console.log(hclInput.current.value);
-        // cuvetteHClTopicPublisher.publish(new ROSLIB.Message(hclInput.current.value));
+        const msg = {
+            data: parseFloat(baeyerInput.current.value),
+            target: 1
+        }
+        soilCollectorPumpTopicPublisher.publish(new ROSLIB.Message(msg));
     }
     var cuvetteRotationTopicPublisher = new ROSLIB.Topic({
         ros: ros,
@@ -362,11 +345,6 @@ const SciencePage = () => {
                         <label htmlFor='cuvette-baeyer-ml' className='label'>mL</label>
                         <input type='number' name='cuvette-baeyer-ml' className='cuvette-input' min='0' max='1000' defaultValue='0' ref={baeyerInput}></input>
                         <button type='button' id='cuvette-baeyer-pump' onClick={handleBaeyerClick}>Pump Baeyer's Reagant to Cuvette</button>
-                    </div>
-                    <div id='cuvette-hcl'>
-                        <label htmlFor='cuvette-hcl-ml' className='label'>mL</label>
-                        <input type='number' name='cuvette-hcl-ml' className='cuvette-input' min='0' max='1000' defaultValue='0' ref={hclInput}></input>
-                        <button type='button' id='cuvette-hcl-pump' onClick={handleHClClick}>Pump HCl to Cuvette</button>
                     </div>
                 </div>
                 <div id='cuvette-rotation'>
