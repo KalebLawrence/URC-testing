@@ -29,9 +29,11 @@ const SciencePage = () => {
 
     const [drillDepthMin, drillDepthMax] = [0, 100];
     const [drillSpeedMin, drillSpeedMax] = [0, 1000];
-    const [collectorSpeedMin, collectorSpeedMax] = [0, 100];
+    const [collectorSpeedMin, collectorSpeedMax] = [-100, 100];
     const [soilCollectorDepthMin, soilCollectorDepthMax] = [0, 100];
     const [drillDepthWarning, soilCollectorWarning] = [50, 60];
+
+    const [currentCollector, setCurrentCollector] = useState(7);
 
     // TODO: 
     // Validation
@@ -151,7 +153,7 @@ const SciencePage = () => {
     // Soil Collector Speed
     var soilCollectorSpeedPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/front_back_scoop/collector_speed',
+        name: '/science/front_back_scoop/collector_speed',
         messageType: 'robot_interfaces/msg/TargetedFloat'
     });
     var soilCollectorSpeedListener = new ROSLIB.Topic({
@@ -163,13 +165,11 @@ const SciencePage = () => {
         setActualCollectorSpeed(message);
     });
     const soilCollectorSpeedPublish = () => {
-        console.log(soilCollectorSpeedSlider.current.value / 100);
         const msg = {
             data: soilCollectorSpeedSlider.current.value / 100,
-            target: 7
+            target: currentCollector
         }
         soilCollectorSpeedPublisher.publish(new ROSLIB.Message(msg));
-        //// temporarily manually call function until I can test with rosbridge
         setActualCollectorSpeed(soilCollectorSpeedSlider.current.value);
     }
 
@@ -260,6 +260,12 @@ const SciencePage = () => {
         // lightbulbOnTopicPublisher.publish(new ROSLIB.Message(lightbulbOnIndicator.current.value));
     }
 
+    const handleCollectorChange = (e) => {
+        soilCollectorSpeedSlider.current.value = 0;
+        soilCollectorSpeedPublish();
+        setCurrentCollector(parseInt(e.target.value) );
+    }
+
     return (
         <div id='container'>
             <div id='drill' className='section'>
@@ -327,11 +333,11 @@ const SciencePage = () => {
                 <div id='collector-speed' className='vertical-flex'>
                     <div id='collector-speed-slider' className='horizontal-slider vertical-flex'>
                         <label htmlFor='collector-speed-slider' className='label'>Soil Collector Speed</label>
-                        <div className='slider-left-label'>{collectorSpeedMin} rpm</div>
+                        <div className='slider-left-label'>{collectorSpeedMin}</div>
                         <div id='collector-speed-actual' style={{ width: `${actualCollectorSpeed/collectorSpeedMax*200}px`}}></div>
-                        <div id='collector-speed-actual-label'>Current Collector Speed: {actualCollectorSpeed/100} rpm</div>
+                        <div id='collector-speed-actual-label'>Current Collector Speed: {actualCollectorSpeed/100}</div>
                         <input name='collector-speed-slider' type='range' defaultValue='0' min={collectorSpeedMin} max={collectorSpeedMax} onChange={soilCollectorSpeedPublish} ref={soilCollectorSpeedSlider}></input>
-                        <div className='slider-right-label'>{collectorSpeedMax/100} rpm</div>
+                        <div className='slider-right-label'>{collectorSpeedMax/100}</div>
                     </div>
                 </div>
                 <div id='collector'>
@@ -340,14 +346,10 @@ const SciencePage = () => {
                         <input type='number' name='collector-ml' min='0' max='1000' defaultValue='0' ref={soilCollectorPumpInput}></input>
                     </div>
                     <div id='collector-choices' className='vertical-flex'>
-                        <div>
-                            <input type='radio' name='collector-choice' value={7} id='collector-1' defaultChecked ref={collector1} />
+                            <input checked={currentCollector === 7} onChange={handleCollectorChange} type='radio' name='collector-choice' value={7} id='collector-1'/>
                             <label htmlFor='collector-1' className='label'>Collector 1</label>
-                        </div>
-                        <div>
-                            <input type='radio' name='collector-choice' value={8} id='collector-2' />
+                            <input checked={currentCollector === 8} onChange={handleCollectorChange} type='radio' name='collector-choice' value={8} id='collector-2' />
                             <label htmlFor='collector-2' className='label'>Collector 2</label>
-                        </div>
                         <button type='button' id='collector-pump-to' onClick={handleSoilCollectorPumpToClick}>Pump to Collector</button>
                         <button type='button' id='collector-pump-from' onClick={handleSoilCollectorPumpFromClick}>Pump from Collector</button>
                     </div>
