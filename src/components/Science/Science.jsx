@@ -205,16 +205,15 @@ const SciencePage = () => {
     }
     var cuvetteRotationTopicPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/cuvette/rotation',
-        messageType: 'robot_interfaces/msg/ScienceGui' // Int64 and Boolean (boolVal, 0/false = forward, 1/true = backwards)
+        name: '/science/carousel/curr_cuvette',
+        messageType: 'std_msgs/msg/Int32' // Int64 and Boolean (boolVal, 0/false = forward, 1/true = backwards)
     });
     const handleCuvetteRotationForward = () => {
         const msg = {
-            numVal: cuvetteDegreesInput.current.value,
-            boolVal: false,
+            data: parseInt(cuvetteDegreesInput.current.value)
         }
         console.log(msg);
-        // cuvetteRotationTopicPublisher.publish(new ROSLIB.Message(msg));
+        cuvetteRotationTopicPublisher.publish(new ROSLIB.Message(msg));
     }
     const handleCuvetteRotationBackward = () => {
         const msg = {
@@ -349,12 +348,11 @@ const SciencePage = () => {
                 </div>
                 <div id='cuvette-rotation'>
                     <div id='cuvette-rotation-input'>
-                        <label htmlFor='cuvette-degrees' className='label'>Degrees</label>
-                        <input type='number' name='cuvette-degrees' min='0' max='180' defaultValue='1' ref={cuvetteDegreesInput}></input>
+                        <label htmlFor='cuvette-degrees' className='label'>Cuvette #</label>
+                        <input type='number' name='cuvette-degrees' min='0' max='7' defaultValue='1' ref={cuvetteDegreesInput}></input>
                     </div>
                     <div className='vertical-flex'>
-                        <button type='button' id='cuvette-rotate-forward' onClick={handleCuvetteRotationForward}>Rotate Forward</button>
-                        <button type='button' id='cuvette-rotate-backwards' onClick={handleCuvetteRotationBackward}>Rotate Backwards</button>
+                        <button type='button' id='cuvette-rotate-forward' onClick={handleCuvetteRotationForward}>Rotate To Cuvette</button>
                     </div>
                 </div>
             </div>
