@@ -297,20 +297,6 @@ const SciencePage = () => {
                     {soilCollectorDepthMax} mm
                     <div className='warning-line' style={{ top: `${55+soilCollectorWarning/soilCollectorDepthMax*100}px` }}></div>
                     <button type='button' onClick={handleSoilCollectorHomeClick}>Home</button>
-                    <div id='soil-collector-direction'>
-                        <div>
-                            <input type='radio' name='soil-collector-direction' value='forward' id='soil-collector-forward' defaultChecked ref={soilCollectorForward}/>
-                            <label htmlFor='soil-collector-forward' className='label'>Forward</label>
-                        </div>
-                        <div>
-                            <input type='radio' name='soil-collector-direction' value='backwards' id='soil-collector-backwards' />
-                            <label htmlFor='soil-collector-backwards' className='label'>Backwards</label>
-                        </div>
-                        <div>
-                            <input type='checkbox' disabled name='soil-collector-on-indicator' id='soil-collector-on-indicator' ref={soilCollectorOnIndicator} />
-                            <label htmlFor='soil-collector-on-indicator' className='label'>On</label>
-                        </div>
-                    </div>
                 </div>
                 <div id='collector-speed' className='vertical-flex'>
                     <div id='collector-speed-slider' className='horizontal-slider vertical-flex'>
