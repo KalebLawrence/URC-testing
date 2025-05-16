@@ -17,12 +17,15 @@ const l_hip_id = 21;
 const cameras = [
   new_camera(-2, 'Fisheye'),
   new_camera(-1, 'Wrist Camera'),
+  new_camera(3, 'Elbow'),
   new_camera(front_id, 'Front Bumper'),
   new_camera(r_hip_id, 'Right Hip'),
   new_camera(l_hip_id, 'Left Hip'),
   new_camera(12, 'Rear view under'),
   new_camera(19, 'Front under'),
   new_camera(33, 'Scoops'),
+  new_camera(18, 'Carousel'),
+  new_camera(24, 'Drill Cam'),
   // TODO need the other cameras when people can get them on
 
   // XXX remove test cameras
