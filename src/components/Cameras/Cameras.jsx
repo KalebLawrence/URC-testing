@@ -11,6 +11,7 @@ const stream_stop = 3;
 const Cameras = ({ label, url }) => {
   const canvasRef = useRef(null);
   const [canvas, setCanvas] = useState(null);
+  const [camBarList, setCamBarList] = useState([]);
 
   const cm_msg = new ROSLIB.Topic({
     ros,
@@ -76,7 +77,6 @@ const Cameras = ({ label, url }) => {
       })
       bar.on('moving', () => {
         let camera = document.getElementById('camera'+cid);
-        console.log('camera'+cid)
         if (camera) {
           camera.style.left = bar.left+'px';
           camera.style.top = bar.top+'px';
@@ -90,6 +90,7 @@ const Cameras = ({ label, url }) => {
         }
       })
       canvas.add(bar);
+      setCamBarList((prevBars) => [...prevBars, bar])
     }
   }
 
@@ -100,6 +101,7 @@ const Cameras = ({ label, url }) => {
       if (barToRemove) {
         canvas.remove(barToRemove);
         canvas.renderAll();
+        setCamBarList((prevBars) => prevBars.filter((bar) => bar !== barToRemove));
       }
     }
   }
@@ -167,8 +169,17 @@ const Cameras = ({ label, url }) => {
   };
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-      <CamControlHeader streamUpdateFunc={onStreamRefresh}></CamControlHeader>
+    <div 
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        zIndex: 9999 // FIXME this isn't the solution
+      }}>
+      <CamControlHeader
+        streamUpdateFunc={onStreamRefresh}
+        camBarList={camBarList}
+      ></CamControlHeader>
       <div style={styles.camArrayContainer} id='Page'>
         <canvas id='canvas' ref={canvasRef}/>
         {streamingCams.map((item, index) => (
@@ -186,18 +197,6 @@ const Cameras = ({ label, url }) => {
 };
 
 const styles = {
-  cameraContainer: {
-    width: '400px',
-
-    backgroundColor: 'gray',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-    textAlign: 'center',
-    cursor: 'move',
-  },
   cameraView: {
     objectFit: 'cover',
     width: '100%', // Adjust the image size

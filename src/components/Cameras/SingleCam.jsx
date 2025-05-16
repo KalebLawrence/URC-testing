@@ -134,6 +134,7 @@ const SingleCam = ({
   const title = 'cam_' + camera_id
   return (
     <div id={'camera' + camera_id} style={styles.container}>
+      <div style={styles.ID_display}>{camera_id}</div>
       <div>
         <iframe
           // style={styles.frameStyle}
@@ -230,6 +231,15 @@ const styles = {
     backgroundColor: 'lightgray',
     padding: '4px',
     borderRadius: '6px',
+  },
+  ID_display: {
+    borderRadius: '8px',
+    margin: '3px',
+    position: 'absolute',
+    fontSize: '2em',
+    color: 'white',
+    backgroundColor: 'gray',
+    opacity: 0.4,
   },
   frameStyle: {
     width: '320px',
