@@ -305,6 +305,29 @@ const SciencePage = () => {
         cacheClosePublisher.publish(new ROSLIB.Message({data: e.target.checked}));
     }
 
+    var spectrometerRequestPublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/spectrometer/request',
+        type: 'std_msgs/msg/Int32'
+    })
+    var spectrometerGeneratePublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/base_station/spectro_graph_gen',
+        type: 'robot_interfaces/msg/StringArray'
+    })
+    const handleSpectrometerCollectData = () => {
+        var msg = {
+            data: 10000
+        }
+        spectrometerRequestPublisher.publish(msg)
+    }
+    const handleSpectrometerGenerate = () => {
+        var msg = {
+            data: selectedSpectrometerFiles
+        }
+        spectrometerGeneratePublisher.publish(msg);
+    }
+
     return (
         <div id='container'>
             <div id='drill' className='section'>
@@ -392,7 +415,8 @@ const SciencePage = () => {
             </div>
             <div id='spectrometer-buttons' className='vertical-flex'>
                 <label className='label'>Spectrometer</label>
-                <button type='button' id='spectrometer-collect-button'>Spectrometer Collect Data</button>
+                <button type='button' id='spectrometer-collect-button' onClick={handleSpectrometerCollectData}>Spectrometer Collect Data</button>
+                <button type='button' id='spectromter-generate-button' onClick={handleSpectrometerGenerate}>Spectrometer Generate Image</button>
                 <div id='lightbulb'>
                     <input type='checkbox' name='lightbulb-on-indicator' id='lightbulb-on-indicator' onClick={handleLightbulbClick} ref={lightbulbOnIndicator}/>
                     <label htmlFor='lightbulb-on-indicator' className='label'>Lightbulb On/Off</label>
@@ -420,7 +444,7 @@ const SciencePage = () => {
                 </div>
             </div>
             <div id='spectrometer-data' className='vertical-flex'>
-                <img src={process.env.PUBLIC_URL + '/spectrometer_data.png'} alt="Spectrometer Data" />
+                <img src={process.env.PUBLIC_URL + '/gui_graph.png'} alt="Spectrometer Data" />
             </div>
             <div id='probe-depth-slider' className='vertical-slider vertical-flex'>
                 <label htmlFor='probe-depth-slider' className='label'>Soil Collector Depth</label>
