@@ -111,12 +111,13 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
           onChange={(e) => {
             setCurrentQuality(parseInt(e.target.value))
             console.log(`Cameras will be set to quality ${e.target.value}: ${qualities[parseInt(e.target.value)]}`)
-          }}>
+          }}
+          defaultValue={2} // Default to 'lowish'
+        >
           {qualities.map((quality, index) => (
             <option
               key={quality}
               value={index}
-              selected={index === 2}
             >
               {quality} {/* Display the quality description */}
             </option>
