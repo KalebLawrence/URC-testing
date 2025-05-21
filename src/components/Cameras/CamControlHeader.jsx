@@ -47,6 +47,7 @@ const cameras = [
   new_camera(l_hip_id, 'Left Hip'),
   new_camera(rear_under_id, 'Rear view under'),
   new_camera(front_under_id, 'Front under'),
+  new_camera(gimbal_id, 'Gimbal'),
   new_camera(scoops_id, 'Scoops'),
   new_camera(carousel_id, 'Carousel'),
   new_camera(drill_id, 'Drill Cam'),
