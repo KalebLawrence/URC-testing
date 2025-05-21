@@ -96,20 +96,24 @@ const Cameras = ({ label, url }) => {
 
   const removeCameraBar = (cid) => {
     if (canvas) {
+      console.debug('before')
+      console.debug(canvas.getObjects())
       const objects = canvas.getObjects();
       const barToRemove = objects.find(obj => obj.name === 'camera' + cid);
       if (barToRemove) {
+        console.log((barToRemove))
         canvas.remove(barToRemove);
-        canvas.renderAll();
         setCamBarList((prevBars) => prevBars.filter((bar) => bar !== barToRemove));
       }
+      console.debug('after')
+      console.debug(canvas.getObjects())
     }
   }
 
   const [streamingCams, setStreamingCams] = React.useState([]);
 
   const onStreamRefresh = (cid, starting, reqQuality) => {
-    // const effcid = cid === -1 ? 40 : cid; // Don't wanna handle -1 in the array
+    console.log(`onStreamRefresh called with cid: ${cid}, starting: ${starting}, reqQuality: ${reqQuality}`);
     var tmp = cid;
 
     if (cid === -1) {
@@ -138,14 +142,13 @@ const Cameras = ({ label, url }) => {
       }
 
       console.log(msg)
-      console.log(typeof(cid))
 
       cm_msg.publish(new ROSLIB.Message(msg));
 
       console.log(`published ${cid} start at quality ${reqQuality} `)
     } else {
       // Warn the user before ending the stream
-      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${effcid}?`);
+      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${cid}?`);
       if (ret) {
         // Stop and remove the camera
         if (streamingCams.includes(effcid)) {
@@ -164,8 +167,6 @@ const Cameras = ({ label, url }) => {
         cm_msg.publish(new ROSLIB.Message(msg));
       }
     }
-
-    console.log(streamingCams)
   };
 
   return (
