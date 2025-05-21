@@ -2,13 +2,11 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import NavBar from "./components/Misc/NavBar";
-import CmdVelJoystick from "./components/Misc/CmdVelJoystick";
 
 import Cameras from "./components/Cameras/Cameras";
 import MapPage from "./components/Map/Map";
 import SciencePage from "./components/Science/Science";
 
-import RosTopicCanvasGraph from "./components/Misc/RosTopicCanvasGraph";
 import RosTopicCanvasGraph2 from "./components/Misc/RosTopicCanvasGraph2";
 
 import ResetMotor from "./components/Misc/ResetMotor"
@@ -39,14 +37,6 @@ const styles = {
     padding: "5px",
     gap: '5px',
     color: "#ffffff",
-  },
-  motorGroupsContainer: {
-    // display: "flex",
-    // gap: "10px",
-  },
-  motorGroup: {
-    // display: "flex",
-    // flexDirection: "column",
   },
   motorGrid: {
     display: "grid",
@@ -185,7 +175,7 @@ const App = () => {
             topicInfo={diagnosticsGraphInfo} 
             title={"Computer"} 
             canvasHeight={100} 
-            canvasWidth={130}
+            canvasWidth={80}
           />
         </div>
       </div>

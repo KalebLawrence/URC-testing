@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ROSLIB from 'roslib';
 
 const ros = new ROSLIB.Ros({ url: "ws://localhost:9090" });
@@ -57,6 +57,8 @@ const ArmDebug = () => {
     name: '/manipulator/joint_pos',
     messageType: 'sensor_msgs/JointState',
   });
+
+  // FIXME subscribe
 
   // Text-only debug of arm
   return (
