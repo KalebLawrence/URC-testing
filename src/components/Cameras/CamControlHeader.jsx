@@ -11,7 +11,7 @@ function new_camera(id, name) {
 
 // IDs
 const Fisheye_id = -2;
-const wrist_id = -1;
+const wrist_id = 1;
 const elbow_id = 3;
 const front_id = 25;
 const r_hip_id = 26;
@@ -25,7 +25,7 @@ const drill_id = 24;
 
 // Names (rect elements)
 const fisheye_cam_name = 'camera-2';
-const wrist_cam_name = 'camera-1';
+const wrist_cam_name = 'camera1';
 const elbow_cam_name = 'camera3';
 const front_cam_name = 'camera25';
 const r_hip_cam_name = 'camera26';
