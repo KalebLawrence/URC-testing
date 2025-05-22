@@ -85,9 +85,8 @@ const qualities = [
 
 const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
   const [selectedCameraId, setSelectedCameraId] = React.useState(cameras[0].id); // Default to the first camera (will be the one displayed in the list)
-  const [currentQuality, setCurrentQuality] = React.useState(0);
+  const [currentQuality, setCurrentQuality] = React.useState(2);
 
-  // var currentQuality = 0; // Just start at 0 because yeah
   return (
     <div style={styles.headerContainer}>
       {/* Dropdown list of available cameras */}
@@ -113,7 +112,7 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
             setCurrentQuality(parseInt(e.target.value))
             console.log(`Cameras will be set to quality ${e.target.value}: ${qualities[parseInt(e.target.value)]}`)
           }}
-          defaultValue={2} // Default to 'lowish'
+          defaultValue={currentQuality} // Default to 'lowish'
         >
           {qualities.map((quality, index) => (
             <option

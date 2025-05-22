@@ -17,12 +17,12 @@ function getUrl(cid) {
   } else if (cid >= 0) {
     return "http://192.168.1.69:8889/logi" + cid
   } else {
-    console.error(`Invalid cid ${cid} of type ${typeof(cid)}`)
+    console.error(`Invalid cid ${cid} of type ${typeof (cid)}`)
     return ''
   }
 }
 
-function make_res_obj (resStr, qualId)  {
+function make_res_obj(resStr, qualId) {
   const obj = {}
   obj.res = resStr;
   obj.quality_id = qualId;
@@ -39,7 +39,7 @@ const resolutions = [
 ]
 
 function flip(cid) {
-  let camera = document.getElementById('camera'+cid+'_frame');
+  let camera = document.getElementById('camera' + cid + '_frame');
   if (camera) {
     if (camera.style.transform === '') {
       camera.style.transform = 'rotate(180deg)';
@@ -70,7 +70,7 @@ const SingleCam = ({
   // Fisheye is hidden in index 80
   if (camera_id === 80) {
     camera_id = -2;
-    console.log('Changine camera_id to -2 for fisheye special case');
+    console.log('Changing camera_id to -2 for fisheye special case');
   }
 
   // TODO see if we can pass in the current quality from the parent component to default these correctly
@@ -230,7 +230,7 @@ const styles = {
   container: {
     position: 'absolute',
     left: 0,
-    top: 0,  
+    top: 0,
     transform: 'translateY(55px)',
     pointerEvents: 'none',
     backgroundColor: 'lightgray',

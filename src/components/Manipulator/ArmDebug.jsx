@@ -41,7 +41,7 @@ const ArmDebug = () => {
     elbow: 0,
     wrist_pitch: 0,
     wrist_roll: 0,
-    linear_rail: 0,
+    linear_rail: 0.0,
   });
 
   // Update arm state
@@ -58,19 +58,31 @@ const ArmDebug = () => {
     messageType: 'sensor_msgs/JointState',
   });
 
-  // FIXME subscribe
+  armDebugTopic.subscribe((message) => {
+    const jointNames = message.name;
+    const jointPositions = message.position;
+
+    // Update arm state based on the received message
+    jointNames.forEach((jointName, index) => {
+      const jointValue = jointPositions[index];
+      updateArmState(jointName, jointValue);
+    });
+  });
 
   // Text-only debug of arm
   return (
     <div>
       <div style={styles.armDebug}>
-        <h2>Arm Debug</h2>
-        <p>Shoulder: {armState.shoulder}°</p>
-        <p>Elbow: {armState.elbow}°</p>
-        <p>Wrist Pitch: {armState.wrist_pitch}°</p>
-        <p>Wrist Roll: {armState.wrist_roll}°</p>
-        <p>Linear Rail: {armState.linear_rail} m</p>
-        <p>**Elbow-Shoulder: {armState.elbow-armState.shoulder}°</p>
+        <p style={styles.armDebugHeading}>Arm Debug</p>
+        <p>Shoulder: {Math.round(armState.shoulder)}°</p>
+        <p>Elbow: {Math.round(armState.elbow)}°</p>
+        <p>Wrist Pitch: {Math.round(armState.wrist_pitch)}°</p>
+        <p>Wrist Roll: {Math.round(armState.wrist_roll)}°</p>
+        <p style={{
+            color: armState.linear_rail >= 0.36 || armState.linear_rail <= 0.06 ? "red" : "black",
+            fontWeight: armState.linear_rail >= 0.36 || armState.linear_rail <= 0.06 ? "bold" : "normal",
+          }}>Linear Rail: {armState.linear_rail.toFixed(3)} m</p>
+        <p>**Elbow-Shoulder: {Math.round(armState.elbow - armState.shoulder)}°</p>
       </div>
     </div>
   );
@@ -80,9 +92,15 @@ const styles = {
   armDebug: {
     backgroundColor: 'rgba(255, 255, 255, 0.8)',
     color: 'black',
-    padding: '10px',
+    padding: '1px 5px',
     borderRadius: '5px',
     boxShadow: '0 2px 5px rgba(0, 0, 0, 0.3)',
+  },
+  armDebugHeading: {
+    fontSize: '1.5em',
+    fontWeight: 'bold',
+    marginBottom: '10px',
+    marginTop: '0px',
   },
 }
 
