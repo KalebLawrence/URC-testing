@@ -24,18 +24,18 @@ const carousel_id = 18;
 const drill_id = 24;
 
 // Names (rect elements)
-const fisheye_cam_name = 'camera-2';
-const wrist_cam_name = 'camera1';
-const elbow_cam_name = 'camera3';
-const front_cam_name = 'camera25';
-const r_hip_cam_name = 'camera26';
-const l_hip_cam_name = 'camera21';
-const rear_under_cam_name = 'camera12';
-const front_under_cam_name = 'camera19';
-const gimbal_cam_name = 'camera22';
-const scoops_cam_name = 'camera33';
-const carousel_cam_name = 'camera18';
-const drill_cam_name = 'camera24';
+const fisheye_cam_name = 'camera'+Fisheye_id;
+const wrist_cam_name = 'camera'+wrist_id;
+const elbow_cam_name = 'camera'+elbow_id;
+const front_cam_name = 'camera'+front_id;
+const r_hip_cam_name = 'camera'+r_hip_id;
+const l_hip_cam_name = 'camera'+l_hip_id;
+const rear_under_cam_name = 'camera'+rear_under_id;
+const front_under_cam_name = 'camera'+front_under_id;
+const gimbal_cam_name = 'camera'+gimbal_id;
+const scoops_cam_name = 'camera'+scoops_id;
+const carousel_cam_name = 'camera'+carousel_id;
+const drill_cam_name = 'camera'+drill_id;
 
 // Add camera information to this list as you figure them out
 const cameras = [
@@ -99,7 +99,6 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
           {cameras.map((camera, index) => (
             <option key={index} value={camera.id}>
               {camera.name + ' (' + camera.id + ')'}
-              {/* {camera.f ? ' (on)' : ' (off)'} */}
             </option>
           ))}
         </select>
@@ -238,14 +237,126 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
       </div>
 
 
-      <button onClick={() => {
+      <div>
+        <div style={{ display: 'flex', flexDirection: 'row' }}>
+          <button onClick={() => {
+            // Start the delivery cameras
+            streamUpdateFunc(wrist_id, true, 2);
+            streamUpdateFunc(elbow_id, true, 2);
+            streamUpdateFunc(front_under_id, true, 2);
+            streamUpdateFunc(front_id, true, 1);
+            streamUpdateFunc(Fisheye_id, true, 2);
+          }}
+            style={styles.presetButton}>
+            Delivery
+          </button>
+          <button onClick={() => {
+            // Start the delivery cameras (replace fisheye with gimbal)
+            streamUpdateFunc(wrist_id, true, 2);
+            streamUpdateFunc(elbow_id, true, 2);
+            streamUpdateFunc(front_under_id, true, 2);
+            streamUpdateFunc(front_id, true, 1);
+            streamUpdateFunc(gimbal_id, true, 2);
+          }}
+            style={{ ...styles.presetButton, marginLeft: 'auto' }}>
+            ES
+            </button>
+          </div>
+          <button onClick={() => {
+            // Only do it right if we find one, otherwise do it scuffed because we don't know which canvas is right OR one is missing
+            if (camBarList) {
+              const frontRect = camBarList.find(obj => obj.name === front_cam_name);
+              const leftRect = camBarList.find(obj => obj.name === l_hip_cam_name);
+              const rightRect = camBarList.find(obj => obj.name === r_hip_cam_name);
+              const frontUnderRect = camBarList.find(obj => obj.name === front_under_cam_name);
+              const fisheyeRect = camBarList.find(obj => obj.name === fisheye_cam_name);
+              const gimbalRect = camBarList.find(obj => obj.name === gimbal_cam_name);
+              const rearUnderRect = camBarList.find(obj => obj.name === rear_under_cam_name);
 
-        // Move their elements
+              // Move all found elements
+              if (frontRect) {
+                frontRect.set({
+                  left: 200,  // Move right
+                  top: 220,   // Move down
+                  scaleX: 1.3, // Scale horizontally
+                  scaleY: 1.3  // Scale vertically
+                });
 
-      }}
-        style={styles.presetButton}>
-        Manipulator
-      </button>
+                frontRect.fire('moving');
+                frontRect.fire('scaling');
+              }
+              if (leftRect) {
+                leftRect.set({
+                  left: 0,  // Move right
+                  top: 0,   // Move down
+                  scaleX: 0.85, // Scale horizontally
+                  scaleY: 0.85  // Scale vertically
+                });
+
+                leftRect.fire('moving');
+                leftRect.fire('scaling');
+              }
+              if (rightRect) {
+                rightRect.set({
+                  left: 600,  // Move right
+                  top: 0,   // Move down
+                  scaleX: 0.85, // Scale horizontally
+                  scaleY: 0.85  // Scale vertically
+                });
+
+                rightRect.fire('moving');
+                rightRect.fire('scaling');
+              }
+              if (frontUnderRect) {
+                frontUnderRect.set({
+                  left: 300,  // Move right
+                  top: 0,   // Move down
+                  scaleX: 0.85, // Scale horizontally
+                  scaleY: 0.85  // Scale vertically
+                });
+
+                frontUnderRect.fire('moving');
+                frontUnderRect.fire('scaling');
+              }
+              if (fisheyeRect) {
+                fisheyeRect.set({
+                  left: 0,  // Move right
+                  top: 500,   // Move down
+                  scaleX: 0.85, // Scale horizontally
+                  scaleY: 0.85  // Scale vertically
+                });
+
+                fisheyeRect.fire('moving');
+                fisheyeRect.fire('scaling');
+              }
+              if (gimbalRect) {
+                gimbalRect.set({
+                  left: 600,  // Move right
+                  top: 500,   // Move down
+                  scaleX: 0.85, // Scale horizontally
+                  scaleY: 0.85  // Scale vertically
+                });
+
+                gimbalRect.fire('moving');
+                gimbalRect.fire('scaling');
+              }
+              if (rearUnderRect) {
+                rearUnderRect.set({
+                  left: 300,  // Move right
+                  top: 500,   // Move down
+                  scaleX: 0.85, // Scale horizontally
+                  scaleY: 0.85  // Scale vertically
+                });
+
+                rearUnderRect.fire('moving');
+                rearUnderRect.fire('scaling');
+              }
+            }     
+          }}
+            style={styles.presetButton}>
+            Adjust position
+        </button>
+      </div>
 
       {/* Numeric warning Button for STREAM starting (quality based) */}
       <button onClick={() => {

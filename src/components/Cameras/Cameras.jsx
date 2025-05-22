@@ -183,9 +183,9 @@ const Cameras = ({ label, url }) => {
       ></CamControlHeader>
       <div style={styles.camArrayContainer} id='Page'>
         <canvas id='canvas' ref={canvasRef}/>
-        {streamingCams.map((item, index) => (
+        {streamingCams.map((item, _index) => (
           <SingleCam
-            key={index}
+            key={item} // DO NOT MAKE THIS INDEX!! IT MUST BE CONSISTENT AS TO NOT RE-RENDER ON UPDATE!!
             camera_id={item}
             streamUpdateFunc={onStreamRefresh}
             cm_ros_interface={cm_msg}
