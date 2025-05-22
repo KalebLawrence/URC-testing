@@ -3,6 +3,12 @@ import ROSLIB from 'roslib';
 
 const ros = new ROSLIB.Ros({ url: "ws://localhost:9090" });
 
+const currentStyle = () => {
+  return {
+    color: 'green'
+  }
+}
+
 const ArmDebug = () => {
   useEffect(() => {
     ros.on('connection', () => {
@@ -44,6 +50,14 @@ const ArmDebug = () => {
     linear_rail: 0.0,
   });
 
+  const [armCurrents, setArmCurrents] = useState({
+    shoulder: 0,
+    elbow: 0,
+    wrist_roll: 0,
+    wrist_pitch: 0,
+    linear_rail: 0
+  })
+
   // Update arm state
   const updateArmState = (joint, value) => {
     setArmState((prevState) => ({
@@ -52,36 +66,66 @@ const ArmDebug = () => {
     }));
   };
 
-  const armDebugTopic = new ROSLIB.Topic({
-    ros,
-    name: '/manipulator/joint_pos',
-    messageType: 'sensor_msgs/JointState',
-  });
+  const updateCurrents = (joint, value) => {
+    setArmCurrents((prevState) => ({
+      ...prevState,
+      [joint]: value,
+    }));
+  }
 
-  armDebugTopic.subscribe((message) => {
-    const jointNames = message.name;
-    const jointPositions = message.position;
-
-    // Update arm state based on the received message
-    jointNames.forEach((jointName, index) => {
-      const jointValue = jointPositions[index];
-      updateArmState(jointName, jointValue);
+  useEffect(() => {
+    const armDebugTopic = new ROSLIB.Topic({
+      ros,
+      name: '/manipulator/joint_pos',
+      messageType: 'sensor_msgs/JointState',
     });
-  });
+
+    armDebugTopic.subscribe((message) => {
+      const jointNames = message.name;
+      const jointPositions = message.position;
+      const jointEfforts = message.effort;
+
+      // Update arm state based on the received message
+      jointNames.forEach((jointName, index) => {
+        const jointValue = jointPositions[index];
+        updateArmState(jointName, jointValue);
+
+        if (jointEfforts && jointEfforts[index] !== undefined) {
+          const jointCurrent = jointEfforts[index];
+          updateCurrents(jointName, jointCurrent);
+        }
+      });
+    });
+  }, []);
 
   // Text-only debug of arm
   return (
     <div>
       <div style={styles.armDebug}>
         <p style={styles.armDebugHeading}>Arm Debug</p>
-        <p>Shoulder: {Math.round(armState.shoulder)}°</p>
-        <p>Elbow: {Math.round(armState.elbow)}°</p>
-        <p>Wrist Pitch: {Math.round(armState.wrist_pitch)}°</p>
-        <p>Wrist Roll: {Math.round(armState.wrist_roll)}°</p>
+        <div style={styles.armElement}>
+          <p>Shoulder: {Math.round(armState.shoulder)}° </p>
+          <p style={currentStyle(armCurrents.shoulder)}>{armCurrents.shoulder.toFixed(2)} A</p>
+        </div>
+        <div style={styles.armElement}>
+          <p>Elbow: {Math.round(armState.elbow)}°</p>
+          <p style={currentStyle(armCurrents.elbow)}>{armCurrents.elbow.toFixed(2)} A</p>
+        </div>
+        <div style={styles.armElement}>
+          <p>Wrist Pitch: {Math.round(armState.wrist_pitch)}°</p>
+          <p style={currentStyle(armCurrents.wrist_pitch)}>{armCurrents.wrist_pitch.toFixed(2)} A</p>
+        </div>
+        <div style={styles.armElement}>
+          <p>Wrist Roll: {Math.round(armState.wrist_roll)}°</p>
+          <p style={currentStyle(armCurrents.wrist_roll)}>{armCurrents.wrist_roll.toFixed(2)} A</p>
+        </div>
+        <div style={styles.armElement}>
         <p style={{
             color: armState.linear_rail >= 0.36 || armState.linear_rail <= 0.06 ? "red" : "black",
             fontWeight: armState.linear_rail >= 0.36 || armState.linear_rail <= 0.06 ? "bold" : "normal",
           }}>Linear Rail: {armState.linear_rail.toFixed(3)} m</p>
+          <p style={currentStyle(armCurrents.linear_rail)}>{armCurrents.linear_rail.toFixed(2)} A</p>
+        </div>
         <p>**Elbow-Shoulder: {Math.round(armState.elbow - armState.shoulder)}°</p>
       </div>
     </div>
@@ -102,6 +146,10 @@ const styles = {
     marginBottom: '10px',
     marginTop: '0px',
   },
+  armElement: {
+    display: 'flex',
+    justifyContent: 'space-between'
+  }
 }
 
 export default ArmDebug;
