@@ -3,10 +3,56 @@ import ROSLIB from 'roslib';
 
 const ros = new ROSLIB.Ros({ url: "ws://localhost:9090" });
 
-const currentStyle = () => {
-  return {
-    color: 'green'
+const currentStyle = (current, name) => {
+  if (name === 'linear_rail') {
+    if (current > 1.5) {
+      return {
+        color: 'red',
+        fontWeight: 'bold'
+      }
+    }
+  } else if (name === 'wrist_roll' || name === 'wrist_pitch') {
+    if (current > 1.0) {
+      return {
+        color: 'red',
+        fontWeight: 'bold'
+      }
+    }
   }
+  else if (name === 'shoulder' || name === 'elbow') {
+    if (current > 7.0) {
+      return {
+        color: 'red',
+        fontWeight: 'bold'
+      }
+    }
+  }
+
+  return {
+    color: 'black',
+    fontWeight: 'normal'
+  }
+}
+
+const phiStyle = (phi) => {
+  var ret = {};
+  if (phi < 50) {
+    ret = {
+      color: 'red',
+      fontWeight: 'bold'
+    }
+  } else if (phi < 65) {
+    ret = {
+      color: 'goldenrod',
+      fontWeight: 'bold'
+    }
+  } else {
+    ret = {
+      color: 'green',
+      fontWeight: 'normal'
+    }
+  }
+  return ret;
 }
 
 const ArmDebug = () => {
@@ -105,33 +151,31 @@ const ArmDebug = () => {
         <p style={styles.armDebugHeading}>Arm Debug</p>
         <div style={styles.armElement}>
           <p>Shoulder: {-1*Math.round(armState.shoulder)}° </p>
-          <p style={currentStyle(armCurrents.shoulder)}>{armCurrents.shoulder.toFixed(2)} A</p>
+          <p style={currentStyle(armCurrents.shoulder, 'shoulder')}>{armCurrents.shoulder.toFixed(2)} A</p>
         </div>
         <div style={styles.armElement}>
           <p>Elbow: {-1*Math.round(armState.elbow)}°</p>
-          <p style={currentStyle(armCurrents.elbow)}>{armCurrents.elbow.toFixed(2)} A</p>
+          <p style={currentStyle(armCurrents.elbow, 'elbow')}>{armCurrents.elbow.toFixed(2)} A</p>
         </div>
         <div style={styles.armElement}>
           <p>Wrist Pitch: {Math.round(armState.wrist_pitch)}°</p>
-          <p style={currentStyle(armCurrents.wrist_pitch)}>{armCurrents.wrist_pitch.toFixed(2)} A</p>
+          <p style={currentStyle(armCurrents.wrist_pitch, 'wrist_pitch')}>{armCurrents.wrist_pitch.toFixed(2)} A</p>
         </div>
         <div style={styles.armElement}>
           <p>Wrist Roll: {Math.round(armState.wrist_roll)}°</p>
-          <p style={currentStyle(armCurrents.wrist_roll)}>{armCurrents.wrist_roll.toFixed(2)} A</p>
+          <p style={currentStyle(armCurrents.wrist_roll, 'wrist_roll')}>{armCurrents.wrist_roll.toFixed(2)} A</p>
         </div>
         <div style={styles.armElement}>
         <p style={{
             color: armState.linear_rail >= 0.36 || armState.linear_rail <= 0.06 ? "red" : "black",
             fontWeight: armState.linear_rail >= 0.36 || armState.linear_rail <= 0.06 ? "bold" : "normal",
           }}>Linear Rail: {armState.linear_rail.toFixed(3)} m</p>
-          <p style={currentStyle(armCurrents.linear_rail)}>{armCurrents.linear_rail.toFixed(2)} A</p>
+          <p style={currentStyle(armCurrents.linear_rail, 'linear_rail')}>{armCurrents.linear_rail.toFixed(2)} A</p>
         </div>
         <p
-          style={{
-            color: armState.shoulder <= 20 ? "red" : "black",
-            fontWeight: armState.shoulder <= 20 ? "bold" : "normal",
-          }}>
-          PHI: {Math.round(armState.shoulder - 90 - armState.elbow)}°</p>
+        // TODO can this be a function plzzzzz? And simplified?
+          style={phiStyle(180-Math.round(-armState.shoulder + 90 - armState.elbow))}>
+          PHI: {180-Math.round(-armState.shoulder + 90 - armState.elbow)}°</p>
       </div>
     </div>
   );
