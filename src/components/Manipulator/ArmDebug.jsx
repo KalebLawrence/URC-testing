@@ -104,11 +104,11 @@ const ArmDebug = () => {
       <div style={styles.armDebug}>
         <p style={styles.armDebugHeading}>Arm Debug</p>
         <div style={styles.armElement}>
-          <p>Shoulder: {Math.round(armState.shoulder)}° </p>
+          <p>Shoulder: {-1*Math.round(armState.shoulder)}° </p>
           <p style={currentStyle(armCurrents.shoulder)}>{armCurrents.shoulder.toFixed(2)} A</p>
         </div>
         <div style={styles.armElement}>
-          <p>Elbow: {Math.round(armState.elbow)}°</p>
+          <p>Elbow: {-1*Math.round(armState.elbow)}°</p>
           <p style={currentStyle(armCurrents.elbow)}>{armCurrents.elbow.toFixed(2)} A</p>
         </div>
         <div style={styles.armElement}>
@@ -126,7 +126,12 @@ const ArmDebug = () => {
           }}>Linear Rail: {armState.linear_rail.toFixed(3)} m</p>
           <p style={currentStyle(armCurrents.linear_rail)}>{armCurrents.linear_rail.toFixed(2)} A</p>
         </div>
-        <p>**Elbow-Shoulder: {Math.round(armState.elbow - armState.shoulder)}°</p>
+        <p
+          style={{
+            color: armState.shoulder <= 20 ? "red" : "black",
+            fontWeight: armState.shoulder <= 20 ? "bold" : "normal",
+          }}>
+          PHI: {Math.round(armState.shoulder - 90 - armState.elbow)}°</p>
       </div>
     </div>
   );
