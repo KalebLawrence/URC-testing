@@ -63,7 +63,6 @@ const Cameras = ({ label, url }) => {
         originY: 'top',
         width: cid === -2 ? 300 : 320,
         height: cid === -2 ? 300: 180,
-        // TODO fill blank or removed at some point
         fill: 'lightgray',
         name: 'camera'+cid,
         subTargetCheck: true,
@@ -129,8 +128,6 @@ const Cameras = ({ label, url }) => {
         setStreamingCams((prevCams) => [...prevCams, effcid]);
         addCameraBar(cid); // This uses raw cid because it matches the div name on special cases (-1, ...)
       }
-
-      // TODO cover case (just downsize it to 640x360) of starting realsense too high (it's 848x480)
 
       // Publish the message anyway for safety
       const msg = {
