@@ -26,6 +26,7 @@ const cameras = [
   new_camera(33, 'Scoops'),
   new_camera(18, 'Carousel'),
   new_camera(24, 'Drill Cam'),
+  new_camera(22, 'Gimbal Cam'),
   // TODO need the other cameras when people can get them on
 
   // XXX remove test cameras
