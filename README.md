@@ -46,13 +46,13 @@ python3 src/components/Cameras/test_webcam.py
   - [x] current and voltage for all motors
   - [x] communication state - delay, signal strength
   - [x] individual device restart
-  - [ ] graph any numbered topic
+  - [x] graph any numbered topic
   - [ ] map view with camera FOVs, add gps points
   - [ ] color scale for text on motors
 - Cameras
   - [x] save images
   - [x] swap camera
-  - [ ] set resolution
+  - [x] set resolution
 - Autonomy
   - [x] add points
   - [ ] add points with meta data
@@ -64,7 +64,7 @@ python3 src/components/Cameras/test_webcam.py
   - [ ] autonomy mode - click, plan, show, execute
 - Science
   - Soil collection
-    - [ ] Linear rails
+    - [x] Linear rails
       - raise/lower 
       - visualize position
     - [x] Spinning soil collectors
@@ -72,24 +72,24 @@ python3 src/components/Cameras/test_webcam.py
       - speed, direction, on/off
       - visualizing position
       - move to home position
-    - [ ] Peristaltic pumps
+    - [x] Peristaltic pumps
       - dynamixel
       - directiom, speed, visualization
       - start/stop
   - Lab
-    - [ ] Carousel
+    - [x] Carousel
       - Rotate to indices
       - Pump chemical agents
-    - [ ] Spectrometry
+    - [x] Spectrometry
       - Collect data
       - Graph data 
       - Save data
       - bulb on and off
   - Drill soil collection
-    - [ ] Linear rails
+    - [x] Linear rails
       - raise/lower 
       - visualize position
-    - [ ] Drill
+    - [x] Drill
       - speed
       - direction
       - start/stop

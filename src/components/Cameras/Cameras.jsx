@@ -63,7 +63,6 @@ const Cameras = ({ label, url }) => {
         originY: 'top',
         width: cid === -2 ? 300 : 320,
         height: cid === -2 ? 300: 180,
-        // TODO fill blank or removed at some point
         fill: 'lightgray',
         name: 'camera'+cid,
         subTargetCheck: true,
@@ -96,20 +95,24 @@ const Cameras = ({ label, url }) => {
 
   const removeCameraBar = (cid) => {
     if (canvas) {
+      console.debug('before')
+      console.debug(canvas.getObjects())
       const objects = canvas.getObjects();
       const barToRemove = objects.find(obj => obj.name === 'camera' + cid);
       if (barToRemove) {
+        console.log((barToRemove))
         canvas.remove(barToRemove);
-        canvas.renderAll();
         setCamBarList((prevBars) => prevBars.filter((bar) => bar !== barToRemove));
       }
+      console.debug('after')
+      console.debug(canvas.getObjects())
     }
   }
 
   const [streamingCams, setStreamingCams] = React.useState([]);
 
   const onStreamRefresh = (cid, starting, reqQuality) => {
-    // const effcid = cid === -1 ? 40 : cid; // Don't wanna handle -1 in the array
+    console.log(`onStreamRefresh called with cid: ${cid}, starting: ${starting}, reqQuality: ${reqQuality}`);
     var tmp = cid;
 
     if (cid === -1) {
@@ -126,8 +129,6 @@ const Cameras = ({ label, url }) => {
         addCameraBar(cid); // This uses raw cid because it matches the div name on special cases (-1, ...)
       }
 
-      // TODO cover case (just downsize it to 640x360) of starting realsense too high (it's 848x480)
-
       // Publish the message anyway for safety
       const msg = {
         command_type: stream_start, // stream start
@@ -138,14 +139,13 @@ const Cameras = ({ label, url }) => {
       }
 
       console.log(msg)
-      console.log(typeof(cid))
 
       cm_msg.publish(new ROSLIB.Message(msg));
 
       console.log(`published ${cid} start at quality ${reqQuality} `)
     } else {
       // Warn the user before ending the stream
-      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${effcid}?`);
+      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${cid}?`);
       if (ret) {
         // Stop and remove the camera
         if (streamingCams.includes(effcid)) {
@@ -164,8 +164,6 @@ const Cameras = ({ label, url }) => {
         cm_msg.publish(new ROSLIB.Message(msg));
       }
     }
-
-    console.log(streamingCams)
   };
 
   return (
@@ -182,9 +180,9 @@ const Cameras = ({ label, url }) => {
       ></CamControlHeader>
       <div style={styles.camArrayContainer} id='Page'>
         <canvas id='canvas' ref={canvasRef}/>
-        {streamingCams.map((item, index) => (
+        {streamingCams.map((item, _index) => (
           <SingleCam
-            key={index}
+            key={item} // DO NOT MAKE THIS INDEX!! IT MUST BE CONSISTENT AS TO NOT RE-RENDER ON UPDATE!!
             camera_id={item}
             streamUpdateFunc={onStreamRefresh}
             cm_ros_interface={cm_msg}
