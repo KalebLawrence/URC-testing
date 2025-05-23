@@ -128,10 +128,10 @@ const ArmDebug = () => {
         </div>
         <p
           style={{
-            color: armState.shoulder <= 20 ? "red" : "black",
-            fontWeight: armState.shoulder <= 20 ? "bold" : "normal",
+            color: 180-Math.round(-armState.shoulder + 90 - armState.elbow) <= 60 ? "red" : "black",
+            fontWeight: 180-Math.round(-armState.shoulder + 90 - armState.elbow) <= 60 ? "bold" : "normal",
           }}>
-          PHI: {Math.round(armState.shoulder - 90 - armState.elbow)}°</p>
+          PHI: {180-Math.round(-armState.shoulder + 90 - armState.elbow)}°</p>
       </div>
     </div>
   );
