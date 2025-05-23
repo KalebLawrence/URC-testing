@@ -2,6 +2,7 @@ import * as React from 'react';
 import ROSLIB from 'roslib';
 import './Science.css';
 import { useEffect, useState, useRef } from 'react';
+import { type } from '@testing-library/user-event/dist/type';
 
 const ros = new ROSLIB.Ros({
     url: 'ws://localhost:9090',
@@ -36,8 +37,17 @@ const SciencePage = () => {
     const [collectorSpeedMin, collectorSpeedMax] = [-100, 100];
     const [soilCollectorDepthMin, soilCollectorDepthMax] = [0, 100];
     const [drillDepthWarning, soilCollectorWarning] = [50, 60];
+    
+    const [pumpVisibleCountdown, setPumpVisibleCountdown] = useState(0);
 
     const [currentCollector, setCurrentCollector] = useState(7);
+
+    const [gimbalFolderName, setGimbalFolderName] = useState("");
+    const handleGimbalFolderChange = (e) => {
+        if (typeof e.target.value === 'string') {
+            setGimbalFolderName(e.target.value);
+        }
+    }
 
     // TODO: 
     // Validation
@@ -57,6 +67,44 @@ const SciencePage = () => {
             console.log('Science connection closed');
         };
     }, []);
+
+    // Gimbal control elements
+    const gimbalPictureControlTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/pano',
+        messageType: 'std_msgs/msg/Int32'
+    })
+
+    const gimbalRequestPanoTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/request_image',
+        messageType: 'std_msgs/msg/Empty'
+    })
+
+    const gimbalNewFolderTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/new_file',
+        messageType: 'std_msgs/msg/String'
+    })
+
+    // Support 0 for take picture, 1 for make panorama
+    const controlPicture = (intData) => {
+        if (intData === 0 || intData === 1) {
+            gimbalPictureControlTopic.publish(new ROSLIB.Message({data: intData}));
+        }
+    }
+
+    // Empty, requests pano to computer
+    const requestPano = () => {
+        gimbalRequestPanoTopic.publish(new ROSLIB.Message({}));
+    }
+
+    // Makes new pano folder on rover to build pano
+    const newFolder = (folderName) => {
+        if (typeof folderName === 'string' && folderName.length > 0) {
+            gimbalNewFolderTopic.publish(new ROSLIB.Message({data: folderName}));
+        }
+    }
 
     // Pico Probe
     var picoTempTopicListener = new ROSLIB.Topic({
@@ -206,6 +254,14 @@ const SciencePage = () => {
         messageType: 'robot_interfaces/msg/TargetedFloat'
     });
 
+    /**
+     * Little note on these three - do not use the soilCollectorOn flag to prevent setting another value.
+     * Users are able to set a value of 0 at any time to stop pumping.
+     * This functionality must be kept in for safety.
+     * @example you accidentally pump 21mL. This is BAD. You set 0mL to pump. The pump stops.
+     * This may work for any value, just overriding (e.g. asking for 1 while 4 are left will only pump 1 more).
+     * Needs to be tested.
+     */
     const handleSoilCollectorPumpToClick = () => {
         console.log(typeof soilCollectorPumpInput.current.value);
         const msg = {
@@ -213,6 +269,7 @@ const SciencePage = () => {
             target: currentCollector === 7 ? 2 : 3
         }
         soilCollectorPumpTopicPublisher.publish(new ROSLIB.Message(msg));
+        setPumpVisibleCountdown(soilCollectorPumpInput.current.value * pumpTimePerML);
     }
     const handleSoilCollectorPumpFromClick = () => {
         const msg = {
@@ -220,7 +277,27 @@ const SciencePage = () => {
             target: currentCollector === 7 ? 4 : 6
         }
         soilCollectorPumpTopicPublisher.publish(new ROSLIB.Message(msg));
+        setPumpVisibleCountdown(soilCollectorPumpInput.current.value * pumpTimePerML);
     }
+    const pumpTimePerML = 7;
+
+    useEffect(() => {
+        const countdownInterval = setInterval(() => {
+            setPumpVisibleCountdown((prevCountdown) => {
+                if (prevCountdown <= 0.1) {
+                    setPumpVisibleCountdown(0);
+                    return 0;
+                }
+                return prevCountdown - 0.1;
+            });
+        }, 100);
+
+        return () => {
+            clearInterval(countdownInterval);
+        }
+    }, [pumpVisibleCountdown]);
+    
+
     const handleBaeyerClick = () => {
         const msg = {
             data: parseFloat(baeyerInput.current.value),
@@ -228,6 +305,7 @@ const SciencePage = () => {
         }
         soilCollectorPumpTopicPublisher.publish(new ROSLIB.Message(msg));
     }
+
     var cuvetteRotationTopicPublisher = new ROSLIB.Topic({
         ros: ros,
         name: '/science/carousel/curr_cuvette',
@@ -383,6 +461,7 @@ const SciencePage = () => {
                     <div id='collector-input'>
                         <label htmlFor='collector-ml' className='label'>mL</label>
                         <input type='number' name='collector-ml' min='0' max='1000' defaultValue='0' ref={soilCollectorPumpInput}></input>
+                        <div style={{display:'inline', marginLeft: '10px'}}>{Math.abs(pumpVisibleCountdown.toFixed(1))}</div>
                     </div>
                     <div id='collector-choices' className='vertical-flex'>
                             <input checked={currentCollector === 7} onChange={handleCollectorChange} type='radio' name='collector-choice' value={7} id='collector-1'/>
@@ -457,6 +536,18 @@ const SciencePage = () => {
             <div id='probe-info'>
                 <h3>Probe Temp: {probeTemp}</h3>
                 <h3>Probe Moisture: {probeMoisture}</h3>
+            </div>
+
+            {/* Gimbal pano control */}
+            <div style={{padding: '0 0 50px 0', display: 'flex', flexDirection: 'column', marginRight: 'auto', }}>
+                {/* TODO add feedback */}
+                <h2>Gimbal Pano Control</h2>
+                <button onClick={() => controlPicture(0)}>Take Picture</button>
+                <button onClick={() => controlPicture(1)}>Make Panorama</button>
+                <button onClick={requestPano}>Request Pano</button>
+                <label htmlFor='gimbal-folder-name'>Folder Name</label>
+                <input type='text' name='gimbal-folder-name' id='gimbal-folder-name' placeholder='Folder Name' onChange={handleGimbalFolderChange} />
+                <button onClick={() => newFolder(gimbalFolderName)}>New Folder</button>
             </div>
         </div>
     );

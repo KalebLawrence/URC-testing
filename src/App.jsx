@@ -7,10 +7,10 @@ import Cameras from "./components/Cameras/Cameras";
 import MapPage from "./components/Map/Map";
 import SciencePage from "./components/Science/Science";
 
-import RosTopicCanvasGraph2 from "./components/Misc/RosTopicCanvasGraph2";
-
 import ResetMotor from "./components/Misc/ResetMotor"
 import ArmDebug from "./components/Manipulator/ArmDebug";
+
+import GimbalControl from "./components/Misc/GimbalControl";
 
 
 const styles = {
@@ -143,40 +143,36 @@ const App = () => {
         </div>
         <div style={styles.rightSidebar}>
 
-        <ArmDebug/>
-        <div style={styles.motorGroupsContainer}>
-          <div style={styles.motorGroup}>
-            <div style={styles.motorColumnLabel}>drivetrain</div>
-            <div style={styles.motorGrid}>
-              {drivebaseConfig.map((config, index) => (
-                <ResetMotor
-                  key={index}
-                  label={config.label}
-                  motorTopicPath={config.motorTopicPath}
-                />
-              ))}
+          <ArmDebug/>
+          <div style={styles.motorGroupsContainer}>
+            <div style={styles.motorGroup}>
+              <div style={styles.motorColumnLabel}>drivetrain</div>
+              <div style={styles.motorGrid}>
+                {drivebaseConfig.map((config, index) => (
+                  <ResetMotor
+                    key={index}
+                    label={config.label}
+                    motorTopicPath={config.motorTopicPath}
+                  />
+                ))}
+              </div>
+            </div>
+            <div style={styles.motorGroup}>
+              <div style={styles.motorColumnLabel}>manipulator</div>
+              <div style={styles.manipulatorGrid}>
+                {manipulatorConfig.map((config, index) => (
+                  <ResetMotor
+                    key={index}
+                    label={config.label}
+                    motorTopicPath={config.motorTopicPath}
+                  />
+                ))}
+              </div>
             </div>
           </div>
-          <div style={styles.motorGroup}>
-            <div style={styles.motorColumnLabel}>manipulator</div>
-            <div style={styles.manipulatorGrid}>
-              {manipulatorConfig.map((config, index) => (
-                <ResetMotor
-                  key={index}
-                  label={config.label}
-                  motorTopicPath={config.motorTopicPath}
-                />
-              ))}
-            </div>
+          <div>
+            <GimbalControl/>
           </div>
-        </div>
-
-          <RosTopicCanvasGraph2
-            topicInfo={diagnosticsGraphInfo} 
-            title={"Computer"} 
-            canvasHeight={100} 
-            canvasWidth={80}
-          />
         </div>
       </div>
     </Router>

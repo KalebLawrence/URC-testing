@@ -8,14 +8,16 @@ const currentStyle = (current, name) => {
     if (current > 1.5) {
       return {
         color: 'red',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        margin: '0'
       }
     }
   } else if (name === 'wrist_roll' || name === 'wrist_pitch') {
     if (current > 1.0) {
       return {
         color: 'red',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        margin: '0'
       }
     }
   }
@@ -23,14 +25,16 @@ const currentStyle = (current, name) => {
     if (current > 7.0) {
       return {
         color: 'red',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        margin: '0'
       }
     }
   }
 
   return {
     color: 'black',
-    fontWeight: 'normal'
+    fontWeight: 'normal',
+    margin: '0'
   }
 }
 
@@ -39,17 +43,20 @@ const phiStyle = (phi) => {
   if (phi < 50) {
     ret = {
       color: 'red',
-      fontWeight: 'bold'
+      fontWeight: 'bold',
+      margin: '0'
     }
   } else if (phi < 65) {
     ret = {
       color: 'goldenrod',
-      fontWeight: 'bold'
+      fontWeight: 'bold',
+      margin: '0'
     }
   } else {
     ret = {
       color: 'green',
-      fontWeight: 'normal'
+      fontWeight: 'normal',
+      margin: '0'
     }
   }
   return ret;
@@ -150,25 +157,26 @@ const ArmDebug = () => {
       <div style={styles.armDebug}>
         <p style={styles.armDebugHeading}>Arm Debug</p>
         <div style={styles.armElement}>
-          <p>Shoulder: {-1*Math.round(armState.shoulder)}° </p>
+          <p style={{margin: '0'}}>Shoulder: {-1*Math.round(armState.shoulder)}° </p>
           <p style={currentStyle(armCurrents.shoulder, 'shoulder')}>{armCurrents.shoulder.toFixed(2)} A</p>
         </div>
         <div style={styles.armElement}>
-          <p>Elbow: {-1*Math.round(armState.elbow)}°</p>
+          <p style={{margin: '0'}}>Elbow: {-1*Math.round(armState.elbow)}°</p>
           <p style={currentStyle(armCurrents.elbow, 'elbow')}>{armCurrents.elbow.toFixed(2)} A</p>
         </div>
         <div style={styles.armElement}>
-          <p>Wrist Pitch: {Math.round(armState.wrist_pitch)}°</p>
+          <p style={{margin: '0'}}>Wrist Pitch: {Math.round(armState.wrist_pitch)}°</p>
           <p style={currentStyle(armCurrents.wrist_pitch, 'wrist_pitch')}>{armCurrents.wrist_pitch.toFixed(2)} A</p>
         </div>
         <div style={styles.armElement}>
-          <p>Wrist Roll: {Math.round(armState.wrist_roll)}°</p>
+          <p style={{margin: '0'}}>Wrist Roll: {Math.round(armState.wrist_roll)}°</p>
           <p style={currentStyle(armCurrents.wrist_roll, 'wrist_roll')}>{armCurrents.wrist_roll.toFixed(2)} A</p>
         </div>
         <div style={styles.armElement}>
         <p style={{
             color: armState.linear_rail >= 0.36 || armState.linear_rail <= 0.06 ? "red" : "black",
             fontWeight: armState.linear_rail >= 0.36 || armState.linear_rail <= 0.06 ? "bold" : "normal",
+            margin: '0'
           }}>Linear Rail: {armState.linear_rail.toFixed(3)} m</p>
           <p style={currentStyle(armCurrents.linear_rail, 'linear_rail')}>{armCurrents.linear_rail.toFixed(2)} A</p>
         </div>
@@ -197,7 +205,8 @@ const styles = {
   },
   armElement: {
     display: 'flex',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    alignItems: 'center',
   }
 }
 
