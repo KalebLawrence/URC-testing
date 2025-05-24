@@ -8,8 +8,10 @@ export default function Waypoint(props) {
     props = props.props;
     return (
         <div style={{fontSize: 15, padding: 5, border: "1px solid black"}}>
-            <p style={{display: "inline-block", margin: 0}}>Latitude: {props.marker.latitude.toFixed(6)}</p><br></br>
-            <p style={{display: "inline-block", margin: 0}}>Longitude: {props.marker.longitude.toFixed(6)}</p><br></br>
+            <label for="latitude">Latitude:</label>
+            <input onChange={(e) => props.stateFunction(props.index, {...props.marker, latitude: parseFloat(e.target.value)})} value={props.marker.latitude.toFixed(6)} type="text" name="latitude" style={{display: "inline-block", margin: 0}}/>
+            <label for="longitude">Longitude:</label>
+            <input onChange={(e) => props.stateFunction(props.index, {...props.marker, longitude: parseFloat(e.target.value)})}value={props.marker.longitude.toFixed(6)} type="text" for="longitude" style={{display: "inline-block", margin: 0}}/>
             <select value={props.marker.point_type} onChange={(e) => props.stateFunction(props.index, {...props.marker, point_type: Number(e.target.value)})}>    
                 {
                     Object.entries(typeEnum)

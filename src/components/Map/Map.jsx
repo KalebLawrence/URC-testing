@@ -1,12 +1,13 @@
 import * as React from 'react';
-import Map, { Layer, Marker, Popup, Source } from 'react-map-gl';
+import Map from 'react-map-gl/maplibre';
+import { Layer, Marker, Popup, Source } from 'react-map-gl';
 import Pin from './pin.png';
 import Rover from './robot.png';
 import Waypoint from './Waypoint'
-import 'mapbox-gl/dist/mapbox-gl.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import ROSLIB from 'roslib';
 import {useEffect} from 'react';
-import Quaternion from 'quaternion';
+import myStyle from './style.json';
 
 const ros = new ROSLIB.Ros({
     url: 'ws://localhost:9090',
@@ -52,6 +53,12 @@ const MapPage = () => {
     rotationListener.subscribe((message) => {
         var z = Math.atan2(2 * (message.orientation.w * message.orientation.z + message.orientation.x * message.orientation.y), 1 - 2 * (message.orientation.y * message.orientation.y + message.orientation.z * message.orientation.z));
         setRoverOrientation(z);
+    });
+
+    var waypointPublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/autonomy/waypoint_append',
+        messageType: 'robot_interfaces/msg/Waypoint'
     });
 
     const lines = {
@@ -144,18 +151,58 @@ const MapPage = () => {
         return metersPerPixel;
     }
 
+    const customStyle = {
+        "version": 8,
+        "sources": {
+          "number": {
+            "type": "vector",
+            "url": "http://localhost:8080/tiles/{z}/{x}/{y}.pbf",
+          }
+        },
+        "layers": [
+          {
+            "id": "number",
+            "type": "fill",
+            "source": "number",
+            "source-layer": "number",
+            "layout": {},
+            "paint": {
+              "fill-color": "#888",
+              "fill-opacity": 0.5
+            }
+          }
+        ]
+      }
+
+    const submitMarkers = () => {
+        let i = 0;
+        markerLocations.forEach((marker) => {
+            const msg = {
+                index: i,
+                latitude: marker.latitude,
+                longitude: marker.longitude,
+                point_type: marker.point_type,
+                radius: marker.radius,
+                parent: marker.parent,
+                children: marker.children
+            }
+
+            waypointPublisher.publish(new ROSLIB.Message(msg));
+            i++;
+        });
+    }
+
     return (
         <div>
             <Map
-            mapboxAccessToken="pk.eyJ1IjoiY29ubm9yaGVyZnVydGh3dnUiLCJhIjoiY20zb3FhdDVoMDY2NzJ4b3BqZTlpMDVsZiJ9.gPxVivesQVZO96lGvdQCCQ"
             initialViewState={{
                 longitude: -110.7916846144491,
                 latitude: 38.406379360537635,
-                zoom: 15
+                zoom: 14
             }}
             onMove={(viewState) => setViewState(viewState.viewState)}
             style={{width: '75vh', height: '100vh',display: "inline-block"}}    
-            mapStyle="mapbox://styles/mapbox/standard-satellite"
+            mapStyle={myStyle}
             onClick = {addMarker}
             onLoad = {() => setIsLoaded(true)}>
                 {markerLocations.map((marker, index) => (
@@ -242,8 +289,8 @@ const MapPage = () => {
                             <Waypoint props={{marker: marker, stateFunction: updateMarker, index:markerLocations.indexOf(marker)}}></Waypoint>
                     </li>)}
                 </ul>
+                <button onClick={submitMarkers}>Submit Markers</button>
             </div>
-            {console.log(roverLines)}
         </div>
     );
 }

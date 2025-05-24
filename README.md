@@ -39,57 +39,39 @@ python3 src/components/Cameras/test_webcam.py
 ## To Do
 
 ### Features
-- Layouts
-  - [x] Tabs
-  - [ ] Drag and drop windows with saveable configurations
-- Data and all tabs
-  - [x] current and voltage for all motors
-  - [x] communication state - delay, signal strength
-  - [x] individual device restart
-  - [ ] graph any numbered topic
-  - [ ] map view with camera FOVs, add gps points
-  - [ ] color scale for text on motors
-- Cameras
-  - [x] save images
-  - [x] swap camera
-  - [ ] set resolution
-- Autonomy
-  - [x] add points
-  - [ ] add points with meta data
-  - [ ] autogenerate generate long path
-  - [ ] as google-mapish as possible
-  - [ ] success state
-- Manipulator
-  - [ ] visualize manipulator using urdf, three fiber
-  - [ ] autonomy mode - click, plan, show, execute
-- Science
-  - Soil collection
-    - [ ] Linear rails
-      - raise/lower 
-      - visualize position
-    - [x] Spinning soil collectors
-      - dynamixel
-      - speed, direction, on/off
-      - visualizing position
-      - move to home position
-    - [ ] Peristaltic pumps
-      - dynamixel
-      - directiom, speed, visualization
-      - start/stop
-  - Lab
-    - [ ] Carousel
-      - Rotate to indices
-      - Pump chemical agents
-    - [ ] Spectrometry
-      - Collect data
-      - Graph data 
-      - Save data
-      - bulb on and off
-  - Drill soil collection
-    - [ ] Linear rails
-      - raise/lower 
-      - visualize position
-    - [ ] Drill
-      - speed
-      - direction
-      - start/stop
+ - Custom Map Layers
+   - Slope Maps [ ]
+ - Autonomy
+   - Send Points to Rover [ ]
+   - Points Can Have Multiple Children [ ]
+   - Message System For Adding/Removing Points [ ]
+   - Points Modifiable Via Text [ ]
+ - Arm Representation 
+   - Joint Position Graphic [ ]
+   - Linear Rail Graphic [ ]
+ - Arm Autonomy Interface
+   - Ability to Record Points [ ]
+   - Send LERP Points to Rover ? [ ]
+ - Science Drill
+   - Ask Jalen about What Need Do [ ]
+ - Other Science Stuff
+   - Spectrometer [ ]
+   - All dynamixels connected and tested [ ]
+   - Pico [ ]
+ - Heading Fix
+   - Check if Quaternion Break is correct [ ]
+   - Remove additional rotation [ ]
+ - Backup Drive / RFModem
+   - 8 buttons []
+     - Forward
+     - Backward
+     - Right-Forward
+     - Left-Forward
+     - Left-Backward
+     - Right-Backward
+     - Reset Arm
+     - Reset Gripper
+ - Map Offline [X]
+ - Diagnostis
+   - Signal Strength [ ]
+   - Ping [ ]
