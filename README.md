@@ -36,6 +36,12 @@ cd ros2-rover-gui
 python3 src/components/Cameras/test_webcam.py
 ```
 
+for map:
+
+```bash
+npx http-server --cors
+```
+
 ## To Do
 
 ### Features
