@@ -2,16 +2,15 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import NavBar from "./components/Misc/NavBar";
-import CmdVelJoystick from "./components/Misc/CmdVelJoystick";
 
 import Cameras from "./components/Cameras/Cameras";
 import MapPage from "./components/Map/Map";
 import SciencePage from "./components/Science/Science";
 
-import RosTopicCanvasGraph from "./components/Misc/RosTopicCanvasGraph";
-import RosTopicCanvasGraph2 from "./components/Misc/RosTopicCanvasGraph2";
-
 import ResetMotor from "./components/Misc/ResetMotor"
+import ArmDebug from "./components/Manipulator/ArmDebug";
+
+import GimbalControl from "./components/Misc/GimbalControl";
 
 
 const styles = {
@@ -39,17 +38,9 @@ const styles = {
     gap: '5px',
     color: "#ffffff",
   },
-  motorGroupsContainer: {
-    display: "flex",
-    gap: "10px",
-  },
-  motorGroup: {
-    display: "flex",
-    flexDirection: "column",
-  },
   motorGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(2, 1fr)",  // For drivetrain: 2x2 grid
+    gridTemplateColumns: "repeat(3, 1fr)",  // For drivetrain: 2x2 grid
     gridTemplateRows: "repeat(2, 1fr)",
     gap: "10px",
   },
@@ -84,6 +75,7 @@ const styles = {
 const drivebaseConfig = [
   { label: "front (L)", motorTopicPath: "/drivetrain/front_left" },
   { label: "front (R)", motorTopicPath: "/drivetrain/front_right" },
+  { label: "drill", motorTopicPath: "/science/drill" }, // Doesn't actually go here but it looks better this way
   { label: "back (L)", motorTopicPath: "/drivetrain/back_left" },
   { label: "back (R)", motorTopicPath: "/drivetrain/back_right" },
 ];
@@ -97,34 +89,14 @@ const manipulatorConfig = [
   { label: "claw", motorTopicPath: "/manipulator/claw" },
 ];
 
-const graph1Info = [
-    { label: "Name", topic: "/topic1", color: "red", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-    { label: "Topic 2 Vector3.x", topic: "/topic2", color: "blue", messageType: "geometry_msgs/msg/Vector3", messageAttribute: "x" },
-    { label: "Topic 3 Odom.x", topic: "/topic3", color: "green", messageType: "nav_msgs/msg/Odometry", messageAttribute: "pose.pose.orientation.x" },
-    { label: "Topic 4 F32", topic: "/topic4", color: "purple", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-    { label: "Topic 5 F32", topic: "/topic5", color: "orange", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-    
-];
-const graph2Info = [
-    { label: "Topic 6 F32", topic: "/topic6", color: "darkcyan", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-    { label: "Topic 7 F32", topic: "/topic7", color: "brown", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-    { label: "Topic 10 F32", topic: "/topic10", color: "darkgreen", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-    { label: "Name", topic: "/topic1", color: "red", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-    { label: "Topic 2 Vector3.x", topic: "/topic2", color: "blue", messageType: "geometry_msgs/msg/Vector3", messageAttribute: "x" },
-    { label: "Topic 3 Odom.x", topic: "/topic3", color: "green", messageType: "nav_msgs/msg/Odometry", messageAttribute: "pose.pose.orientation.x" },
-    { label: "Topic 4 F32", topic: "/topic4", color: "purple", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-    { label: "Topic 5 F32", topic: "/topic5", color: "orange", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-];
-
 const diagnosticsGraphInfo = [
-  { label: "CPU usage (%)", topic: "/cpu_usage", color: "red", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-  { label: "memory usage (%)", topic: "/memory_usage", color: "blue", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
-  { label: "disk usage (%)", topic: "/disk_usage", color: "green", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+  { label: "CPU (%)", topic: "/cpu_usage", color: "red", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+  { label: "memory (%)", topic: "/memory_usage", color: "blue", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
   
   // { label: "network Rx (Mbps)", topic: "/network_usage", color: "purple", messageType: 'geometry_msgs/msg/Vector3', messageAttribute: "x" },
   // { label: "network Tx (Mbps)", topic: "/network_usage", color: "yellow", messageType: "geometry_msgs/msg/Vector3", messageAttribute: "y" },
   
-  { label: "ping RTT (ms)", topic: "/ping_rtt", color: "orange", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
+  { label: "ping (ms)", topic: "/ping_rtt", color: "orange", messageType: "std_msgs/msg/Float32", messageAttribute: "data" },
   
   // { label: "signal base (dB)", topic: "/signal_strength", color: "purple", messageType: 'geometry_msgs/msg/Vector3', messageAttribute: "x" },
   // { label: "signal rover (dB)", topic: "/signal_strength", color: "orange", messageType: 'geometry_msgs/msg/Vector3', messageAttribute: "y" },
@@ -171,13 +143,9 @@ const App = () => {
           </Routes>
         </div>
         <div style={styles.rightSidebar}>
-        <RosTopicCanvasGraph2
-        topicInfo={graph1Info} 
-        title={"Graph 1"} 
-        canvasHeight={300} 
-        canvasWidth={400}/>
 
-        <div style={styles.motorGroupsContainer}>
+          <ArmDebug/>
+          <div style={styles.motorGroupsContainer}>
             <div style={styles.motorGroup}>
               <div style={styles.motorColumnLabel}>drivetrain</div>
               <div style={styles.motorGrid}>
@@ -202,18 +170,10 @@ const App = () => {
                 ))}
               </div>
             </div>
-
-            <div style={{display: 'flex',alignItems: 'center'}}>
-            <CmdVelJoystick timerDelay={2000} topicPath={"/cmd_vel"} size={"150px"}/>
-            </div>
-
           </div>
-
-          <RosTopicCanvasGraph2
-          topicInfo={diagnosticsGraphInfo} 
-          title={"Computer Diagnostics"} 
-          canvasHeight={100} 
-          canvasWidth={400}/>
+          <div>
+            <GimbalControl/>
+          </div>
         </div>
       </div>
     </Router>

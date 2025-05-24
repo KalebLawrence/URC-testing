@@ -2,6 +2,7 @@ import * as React from 'react';
 import ROSLIB from 'roslib';
 import './Science.css';
 import { useEffect, useState, useRef } from 'react';
+import { type } from '@testing-library/user-event/dist/type';
 
 const ros = new ROSLIB.Ros({
     url: 'ws://localhost:9090',
@@ -12,26 +13,41 @@ const SciencePage = () => {
     const drillSpeedSlider = useRef(null);
     const drillSpeedInput = useRef(null);
     const drillForward = useRef(null);
-    const collector1 = useRef(null);
     const soilCollectorDepthSlider = useRef(0);
     const soilCollectorSpeedSlider = useRef(0);
     const soilCollectorPumpInput = useRef(null);
     const soilCollectorOnIndicator = useRef(null);
-    const soilCollectorForward = useRef(null);
     const baeyerInput = useRef(null);
-    const hclInput = useRef(null);
     const cuvetteDegreesInput = useRef(null);
     const lightbulbOnIndicator = useRef(null);
+    const u2d2OnIndicator = useRef(true);
+    const probeDepthSlider = useRef(0);
+    const drillCacheClosed = useRef(true);
     const [actualDrillDepth, setActualDrillDepth] = useState(0);
     const [actualSoilCollectorDepth, setActualSoilCollectorDepth] = useState(0);
     const [actualDrillSpeed, setActualDrillSpeed] = useState(0);
     const [actualCollectorSpeed, setActualCollectorSpeed] = useState(0);
+    const [probeTemp, setProbeTemp] = useState("INVALID");
+    const [probeMoisture, setProbeMoisture] = useState("INVALID");
+    const [spectrometerFiles, setSpectrometerFiles] = useState(['file1', 'file2']);
+    const [selectedSpectrometerFiles, setSelectedSpectrometerFiles] = useState([]);
 
     const [drillDepthMin, drillDepthMax] = [0, 100];
-    const [drillSpeedMin, drillSpeedMax] = [0, 1000];
-    const [collectorSpeedMin, collectorSpeedMax] = [0, 100];
+    const [drillSpeedMin, drillSpeedMax] = [-1000, 1000];
+    const [collectorSpeedMin, collectorSpeedMax] = [-100, 100];
     const [soilCollectorDepthMin, soilCollectorDepthMax] = [0, 100];
     const [drillDepthWarning, soilCollectorWarning] = [50, 60];
+    
+    const [pumpVisibleCountdown, setPumpVisibleCountdown] = useState(0);
+
+    const [currentCollector, setCurrentCollector] = useState(7);
+
+    const [gimbalFolderName, setGimbalFolderName] = useState("");
+    const handleGimbalFolderChange = (e) => {
+        if (typeof e.target.value === 'string') {
+            setGimbalFolderName(e.target.value);
+        }
+    }
 
     // TODO: 
     // Validation
@@ -52,6 +68,62 @@ const SciencePage = () => {
         };
     }, []);
 
+    // Gimbal control elements
+    const gimbalPictureControlTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/pano',
+        messageType: 'std_msgs/msg/Int32'
+    })
+
+    const gimbalRequestPanoTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/request_image',
+        messageType: 'std_msgs/msg/Empty'
+    })
+
+    const gimbalNewFolderTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/new_file',
+        messageType: 'std_msgs/msg/String'
+    })
+
+    // Support 0 for take picture, 1 for make panorama
+    const controlPicture = (intData) => {
+        if (intData === 0 || intData === 1) {
+            gimbalPictureControlTopic.publish(new ROSLIB.Message({data: intData}));
+        }
+    }
+
+    // Empty, requests pano to computer
+    const requestPano = () => {
+        gimbalRequestPanoTopic.publish(new ROSLIB.Message({}));
+    }
+
+    // Makes new pano folder on rover to build pano
+    const newFolder = (folderName) => {
+        if (typeof folderName === 'string' && folderName.length > 0) {
+            gimbalNewFolderTopic.publish(new ROSLIB.Message({data: folderName}));
+        }
+    }
+
+    // Pico Probe
+    var picoTempTopicListener = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/picoTemp',
+        messageType: 'std_msgs/msg/Float32'
+    })
+    picoTempTopicListener.subscribe((message) => {
+        setProbeTemp(message.data);
+    })
+    var picoMoistureTopicListener = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/picoMoisture',
+        messageType: 'std_msgs/msg/Float32'
+    })
+    picoMoistureTopicListener.subscribe((message) => {
+        setProbeMoisture(message.data);
+    })
+
     // Drill Depth Slider
     var drillDepthTopicPublisher = new ROSLIB.Topic({
         ros: ros,
@@ -67,22 +139,24 @@ const SciencePage = () => {
         setActualDrillDepth(message);
     });
     const handleDrillDepthSliderChange = (event) => {
-        // drillDepthTopicSend.publish(new ROSLIB.Message(event.target.value));
-        //// temporarily manually call function until I can test with rosbridge
+        const msg = {
+            target: "drill",
+            data: event.target.value / 100
+        }
         setActualDrillDepth(event.target.value);
-        console.log(event.target.value);
+        console.log(event.target.value / 100);
+        soilCollectorDepthTopicPublisher.publish(msg);
     }
     const handleDrillDepthHomeClick = () => {
         drillDepthSlider.current.value = 0;
         handleDrillDepthSliderChange({target: {value: 0}});
-        // Is this home button supposed to do anything else?...
     }
 
     // Drill Speed Slider and Input
     var drillSpeedTopicPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/drill_speed/publisher',
-        messageType: 'robot_interfaces/msg/ScienceGui' // Int64 and Boolean (boolVal, 1/true = Forwards, 0/false = Backwards)
+        name: '/science/drill/send/speed_control',
+        messageType: 'controls_msgs/msg/SpeedClosedLoopControlMsgSentParams'
     });
     var drillSpeedTopicListener = new ROSLIB.Topic({
         ros: ros,
@@ -95,12 +169,10 @@ const SciencePage = () => {
     });
     const drillSpeedPublish = () => {
         const msg = {
-            numVal: drillSpeedSlider.current.value,
-            boolVal: drillForward.current.checked
+            speed_dps: drillSpeedSlider.current.value * -1
         }
         console.log(msg);
-        // drillSpeedTopicPublisher.publish(new ROSLIB.Message(msg));
-        //// temporarily manually call function until I can test with rosbridge
+        drillSpeedTopicPublisher.publish(new ROSLIB.Message(msg));
         setActualDrillSpeed(drillSpeedSlider.current.value);
     }
     const handleDrillSpeedButtonClick = () => {
@@ -114,25 +186,29 @@ const SciencePage = () => {
         name: '/science/actuator_pos',
         messageType: 'robot_interfaces/msg/STargetedFloat'
     });
-    var soilCollectorDepthTopicListener = new ROSLIB.Topic({
-        ros: ros,
-        name: '/science/actuator_pos/listener',
-        messageType: 'std_msgs/msg/Int64',
-    });
-    soilCollectorDepthTopicListener.subscribe((message) => {
-        setActualSoilCollectorDepth(message);
-    });
     const handleSoilCollectorDepthSliderChange = (event) => {
-        console.log("HELP ME OH MY GOD")
+        console.log(event.target.value / 100);
         const msg = {
-            depth: soilCollectorDepthSlider.current.value,
-            direction: soilCollectorForward.current.checked
+            data: soilCollectorDepthSlider.current.value / 100,
+            target: currentCollector === 7 ? "sc1" : "sc2"
         }
         // soilCollectorDepthTopicPublisher.publish(new ROSLIB.Message(event.target.value));
         //// temporarily manually call function until I can test with rosbridge
+        console.log(msg);
         setActualSoilCollectorDepth(event.target.value);
         
         soilCollectorDepthTopicPublisher.publish(new ROSLIB.Message(msg));
+    }
+    const handleProbeDepthSliderChange = () => {
+        const msg = {
+            data: probeDepthSlider.current.value / 100,
+            target: "probe"
+        }
+        soilCollectorDepthTopicPublisher.publish(new ROSLIB.Message(msg));
+    }
+    const handleProbeHomeClick = () => {
+        probeDepthSlider.current.value = 0;
+        handleProbeDepthSliderChange();
     }
     const handleSoilCollectorHomeClick = () => {
         soilCollectorDepthSlider.current.value = 0;
@@ -151,7 +227,7 @@ const SciencePage = () => {
     // Soil Collector Speed
     var soilCollectorSpeedPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/front_back_scoop/collector_speed',
+        name: '/science/front_back_scoop/collector_speed',
         messageType: 'robot_interfaces/msg/TargetedFloat'
     });
     var soilCollectorSpeedListener = new ROSLIB.Topic({
@@ -163,101 +239,171 @@ const SciencePage = () => {
         setActualCollectorSpeed(message);
     });
     const soilCollectorSpeedPublish = () => {
-        console.log(soilCollectorSpeedSlider.current.value / 100);
         const msg = {
             data: soilCollectorSpeedSlider.current.value / 100,
-            target: 7
+            target: currentCollector
         }
         soilCollectorSpeedPublisher.publish(new ROSLIB.Message(msg));
-        //// temporarily manually call function until I can test with rosbridge
         setActualCollectorSpeed(soilCollectorSpeedSlider.current.value);
     }
 
     // Soil Collector Pumps
-    var soilCollectorPumpToTopicPublisher = new ROSLIB.Topic({
+    var soilCollectorPumpTopicPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/soil_collector/pump_to',
-        messageType: 'robot_interfaces/msg/ScienceGui' // Int64 and Boolean (boolVal, 0/false = Collector1, 1/true = Collector2)
+        name: '/science/pump_in_out/milliliters',
+        messageType: 'robot_interfaces/msg/TargetedFloat'
     });
-    var soilCollectorPumpFromTopicPublisher = new ROSLIB.Topic({
-        ros: ros,
-        name: '/science/soil_collector/pump_from',
-        messageType: 'robot_interfaces/msg/ScienceGui' // Int64 and Boolean (boolVal, 0/false = Collector1, 1/true = Collector2)
-    });
+
+    /**
+     * Little note on these three - do not use the soilCollectorOn flag to prevent setting another value.
+     * Users are able to set a value of 0 at any time to stop pumping.
+     * This functionality must be kept in for safety.
+     * @example you accidentally pump 21mL. This is BAD. You set 0mL to pump. The pump stops.
+     * This may work for any value, just overriding (e.g. asking for 1 while 4 are left will only pump 1 more).
+     * Needs to be tested.
+     */
     const handleSoilCollectorPumpToClick = () => {
+        console.log(typeof soilCollectorPumpInput.current.value);
         const msg = {
-            numVal: soilCollectorPumpInput.current.value,
-            boolVal: !collector1.current.checked
+            data: parseFloat(soilCollectorPumpInput.current.value),
+            target: currentCollector === 7 ? 2 : 3
         }
-        console.log(msg);
-        // soilCollectorPumpToTopicPublisher.publish(new ROSLIB.Message(msg));
+        soilCollectorPumpTopicPublisher.publish(new ROSLIB.Message(msg));
+        setPumpVisibleCountdown(soilCollectorPumpInput.current.value * pumpTimePerML);
     }
     const handleSoilCollectorPumpFromClick = () => {
         const msg = {
-            numVal: soilCollectorPumpInput.current.value,
-            boolVal: !collector1.current.checked
+            data: parseFloat(soilCollectorPumpInput.current.value),
+            target: currentCollector === 7 ? 4 : 6
         }
-        console.log(msg);
-        // soilCollectorPumpFromTopicPublisher.publish(new ROSLIB.Message(msg));
+        soilCollectorPumpTopicPublisher.publish(new ROSLIB.Message(msg));
+        setPumpVisibleCountdown(soilCollectorPumpInput.current.value * pumpTimePerML);
+    }
+    const pumpTimePerML = 7;
+
+    useEffect(() => {
+        const countdownInterval = setInterval(() => {
+            setPumpVisibleCountdown((prevCountdown) => {
+                if (prevCountdown <= 0.1) {
+                    setPumpVisibleCountdown(0);
+                    return 0;
+                }
+                return prevCountdown - 0.1;
+            });
+        }, 100);
+
+        return () => {
+            clearInterval(countdownInterval);
+        }
+    }, [pumpVisibleCountdown]);
+    
+
+    const handleBaeyerClick = () => {
+        const msg = {
+            data: parseFloat(baeyerInput.current.value),
+            target: 1
+        }
+        soilCollectorPumpTopicPublisher.publish(new ROSLIB.Message(msg));
     }
 
-    // Cuvette
-    var cuvetteBaeyerTopicPublisher = new ROSLIB.Topic({
-        ros: ros,
-        name: '/science/cuvette/baeyer',
-        messageType: 'std_msgs/msg/Int64',
-    });
-    var cuvetteHClTopicPublisher = new ROSLIB.Topic({
-        ros: ros,
-        name: '/science/cuvette/hcl',
-        messageType: 'std_msgs/msg/Int64',
-    });
-    const handleBaeyerClick = () => {
-        console.log(baeyerInput.current.value);
-        // cuvetteBaeyerTopicPublisher.publish(new ROSLIB.Message(baeyerInput.current.value));
-    }
-    const handleHClClick = () => {
-        console.log(hclInput.current.value);
-        // cuvetteHClTopicPublisher.publish(new ROSLIB.Message(hclInput.current.value));
-    }
     var cuvetteRotationTopicPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/cuvette/rotation',
-        messageType: 'robot_interfaces/msg/ScienceGui' // Int64 and Boolean (boolVal, 0/false = forward, 1/true = backwards)
+        name: '/science/carousel/curr_cuvette',
+        messageType: 'std_msgs/msg/Int32' // Int64 and Boolean (boolVal, 0/false = forward, 1/true = backwards)
     });
     const handleCuvetteRotationForward = () => {
         const msg = {
-            numVal: cuvetteDegreesInput.current.value,
-            boolVal: false,
+            data: parseInt(cuvetteDegreesInput.current.value)
         }
         console.log(msg);
-        // cuvetteRotationTopicPublisher.publish(new ROSLIB.Message(msg));
-    }
-    const handleCuvetteRotationBackward = () => {
-        const msg = {
-            numVal: cuvetteDegreesInput.current.value,
-            boolVal: true,
-        }
-        console.log(msg);
-        // cuvetteRotationTopicPublisher.publish(new ROSLIB.Message(msg));
+        cuvetteRotationTopicPublisher.publish(new ROSLIB.Message(msg));
     }
 
-    var lightbulbOnTopicPublisher = new ROSLIB.Topic({
+    var relayPublisher = new ROSLIB.Topic({
         ros: ros,
-        name: '/science/lightbulb_on/publisher',
-        messageType: 'std_msgs/msg/Bool',
-    });
-    var lightbulbOnTopicListener = new ROSLIB.Topic({
-        ros: ros,
-        name: '/science/lightbulb_on/listener',
-        messageType: 'std_msgs/msg/Bool',
-    });
-    lightbulbOnTopicListener.subscribe((message) => {
-        lightbulbOnIndicator.current.value = message;
+        name: '/science/relay_status',
+        messageType: 'robot_interfaces/msg/STargetedBool',
     });
     const handleLightbulbClick = () => {
         console.log(lightbulbOnIndicator.current.checked);
-        // lightbulbOnTopicPublisher.publish(new ROSLIB.Message(lightbulbOnIndicator.current.value));
+        const msg = {
+            target: "hb",
+            data: lightbulbOnIndicator.current.checked
+        }
+        relayPublisher.publish(new ROSLIB.Message(msg));
+    }
+    const handleU2D2Click = () => {
+        const msg = {
+            target: "u2d2",
+            data: u2d2OnIndicator.current.checked
+        }
+        relayPublisher.publish(new ROSLIB.Message(msg));
+    }
+
+    const handleCollectorChange = (e) => {
+        soilCollectorSpeedSlider.current.value = 0;
+        soilCollectorSpeedPublish();
+        setCurrentCollector(parseInt(e.target.value) );
+    }
+
+    const handleSpectrometerCheckbox = (e) => {
+        if(e.target.checked) {
+            setSelectedSpectrometerFiles([...selectedSpectrometerFiles, e.target.value]);
+        } else {
+            setSelectedSpectrometerFiles(selectedSpectrometerFiles.filter((item) => item !== e.target.value));
+        }
+    }
+
+    var spectroFolderRequestPublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/base_station/spectro_folder_req',
+        type: 'std_msgs/msg/Empty'
+    });
+    var spectroFolderReceiveSubscriber = new ROSLIB.Topic({
+        ros: ros,
+        name: '/base_station/spectro_graph_list',
+        type: 'robot_interfaces/msg/StringArray'
+    });
+    spectroFolderReceiveSubscriber.subscribe((message) => {
+        console.log(message);
+        console.log(typeof message);
+        setSpectrometerFiles(message.data);
+    })
+
+    const requestSpectrometerFiles = () => {
+        spectroFolderRequestPublisher.publish();
+    }
+
+    var cacheClosePublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/cache_closed',
+        type: 'std_msgs/msg/Bool'
+    })
+    const handleCacheClose = (e) => {
+        cacheClosePublisher.publish(new ROSLIB.Message({data: e.target.checked}));
+    }
+
+    var spectrometerRequestPublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/science/spectrometer/request',
+        type: 'std_msgs/msg/Int32'
+    })
+    var spectrometerGeneratePublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/base_station/spectro_graph_gen',
+        type: 'robot_interfaces/msg/StringArray'
+    })
+    const handleSpectrometerCollectData = () => {
+        var msg = {
+            data: 10000
+        }
+        spectrometerRequestPublisher.publish(msg)
+    }
+    const handleSpectrometerGenerate = () => {
+        var msg = {
+            data: selectedSpectrometerFiles
+        }
+        spectrometerGeneratePublisher.publish(msg);
     }
 
     return (
@@ -276,26 +422,17 @@ const SciencePage = () => {
                 <div id='drill-speed' className='vertical-flex'>
                     <div id='drill-speed-slider' className='horizontal-slider vertical-flex'>
                         <label htmlFor='drill-speed-slider' className='label'>Drill Speed</label>
-                        <div className='slider-left-label'>{drillSpeedMin} rpm</div>
+                        <div className='slider-left-label'>Full Back</div>
                         <div id='drill-speed-actual' style={{ width: `${actualDrillSpeed/drillSpeedMax*200}px`}}></div>
                         <div id='drill-speed-actual-label'>Current Drill Speed: {actualDrillSpeed} rpm</div>
                         <input name='drill-speed-slider' type='range' defaultValue='0' min={drillSpeedMin} max={drillSpeedMax} onChange={drillSpeedPublish} ref={drillSpeedSlider}></input>
-                        <div className='slider-right-label'>{drillSpeedMax} rpm</div>
+                        <div className='slider-right-label'>Full Forward</div>
                     </div>
                     <div id='drill-speed-input'>
                         <label htmlFor='drill-speed' className='label'>Target Drill Speed (RPM)</label>
                         <input type='number' name='drill-speed' min={drillSpeedMin} max={drillSpeedMax} defaultValue='0' ref={drillSpeedInput}></input>
                         <button type='button' onClick={handleDrillSpeedButtonClick}>Set</button>
-                    </div>
-                    <div id='drill-speed-direction' className='vertical-flex'>
-                        <div>
-                            <input type='radio' name='drill-direction' value='forward' id='drill-forward' defaultChecked onClick={drillSpeedPublish} ref={drillForward} />
-                            <label htmlFor='drill-forward' className='label'>Forward</label>
-                        </div>
-                        <div>
-                            <input type='radio' name='drill-direction' value='backwards' id='drill-backwards' onClick={drillSpeedPublish} />
-                            <label htmlFor='drill-backwards' className='label'>Backwards</label>
-                        </div>
+                        <input type="checkbox" name='drill-cache-checkbox' defaultChecked ref={drillCacheClosed} onChange={handleCacheClose}></input>
                     </div>
                 </div>
             </div>
@@ -309,45 +446,28 @@ const SciencePage = () => {
                     {soilCollectorDepthMax} mm
                     <div className='warning-line' style={{ top: `${55+soilCollectorWarning/soilCollectorDepthMax*100}px` }}></div>
                     <button type='button' onClick={handleSoilCollectorHomeClick}>Home</button>
-                    <div id='soil-collector-direction'>
-                        <div>
-                            <input type='radio' name='soil-collector-direction' value='forward' id='soil-collector-forward' defaultChecked ref={soilCollectorForward}/>
-                            <label htmlFor='soil-collector-forward' className='label'>Forward</label>
-                        </div>
-                        <div>
-                            <input type='radio' name='soil-collector-direction' value='backwards' id='soil-collector-backwards' />
-                            <label htmlFor='soil-collector-backwards' className='label'>Backwards</label>
-                        </div>
-                        <div>
-                            <input type='checkbox' disabled name='soil-collector-on-indicator' id='soil-collector-on-indicator' ref={soilCollectorOnIndicator} />
-                            <label htmlFor='soil-collector-on-indicator' className='label'>On</label>
-                        </div>
-                    </div>
                 </div>
                 <div id='collector-speed' className='vertical-flex'>
                     <div id='collector-speed-slider' className='horizontal-slider vertical-flex'>
                         <label htmlFor='collector-speed-slider' className='label'>Soil Collector Speed</label>
-                        <div className='slider-left-label'>{collectorSpeedMin} rpm</div>
+                        <div className='slider-left-label'>{collectorSpeedMin}</div>
                         <div id='collector-speed-actual' style={{ width: `${actualCollectorSpeed/collectorSpeedMax*200}px`}}></div>
-                        <div id='collector-speed-actual-label'>Current Collector Speed: {actualCollectorSpeed/100} rpm</div>
+                        <div id='collector-speed-actual-label'>Current Collector Speed: {actualCollectorSpeed/100}</div>
                         <input name='collector-speed-slider' type='range' defaultValue='0' min={collectorSpeedMin} max={collectorSpeedMax} onChange={soilCollectorSpeedPublish} ref={soilCollectorSpeedSlider}></input>
-                        <div className='slider-right-label'>{collectorSpeedMax/100} rpm</div>
+                        <div className='slider-right-label'>{collectorSpeedMax/100}</div>
                     </div>
                 </div>
                 <div id='collector'>
                     <div id='collector-input'>
                         <label htmlFor='collector-ml' className='label'>mL</label>
                         <input type='number' name='collector-ml' min='0' max='1000' defaultValue='0' ref={soilCollectorPumpInput}></input>
+                        <div style={{display:'inline', marginLeft: '10px'}}>{Math.abs(pumpVisibleCountdown.toFixed(1))}</div>
                     </div>
                     <div id='collector-choices' className='vertical-flex'>
-                        <div>
-                            <input type='radio' name='collector-choice' value={7} id='collector-1' defaultChecked ref={collector1} />
+                            <input checked={currentCollector === 7} onChange={handleCollectorChange} type='radio' name='collector-choice' value={7} id='collector-1'/>
                             <label htmlFor='collector-1' className='label'>Collector 1</label>
-                        </div>
-                        <div>
-                            <input type='radio' name='collector-choice' value={8} id='collector-2' />
+                            <input checked={currentCollector === 8} onChange={handleCollectorChange} type='radio' name='collector-choice' value={8} id='collector-2' />
                             <label htmlFor='collector-2' className='label'>Collector 2</label>
-                        </div>
                         <button type='button' id='collector-pump-to' onClick={handleSoilCollectorPumpToClick}>Pump to Collector</button>
                         <button type='button' id='collector-pump-from' onClick={handleSoilCollectorPumpFromClick}>Pump from Collector</button>
                     </div>
@@ -361,33 +481,73 @@ const SciencePage = () => {
                         <input type='number' name='cuvette-baeyer-ml' className='cuvette-input' min='0' max='1000' defaultValue='0' ref={baeyerInput}></input>
                         <button type='button' id='cuvette-baeyer-pump' onClick={handleBaeyerClick}>Pump Baeyer's Reagant to Cuvette</button>
                     </div>
-                    <div id='cuvette-hcl'>
-                        <label htmlFor='cuvette-hcl-ml' className='label'>mL</label>
-                        <input type='number' name='cuvette-hcl-ml' className='cuvette-input' min='0' max='1000' defaultValue='0' ref={hclInput}></input>
-                        <button type='button' id='cuvette-hcl-pump' onClick={handleHClClick}>Pump HCl to Cuvette</button>
-                    </div>
                 </div>
                 <div id='cuvette-rotation'>
                     <div id='cuvette-rotation-input'>
-                        <label htmlFor='cuvette-degrees' className='label'>Degrees</label>
-                        <input type='number' name='cuvette-degrees' min='0' max='180' defaultValue='1' ref={cuvetteDegreesInput}></input>
+                        <label htmlFor='cuvette-degrees' className='label'>Cuvette #</label>
+                        <input type='number' name='cuvette-degrees' min='0' max='7' defaultValue='1' ref={cuvetteDegreesInput}></input>
                     </div>
                     <div className='vertical-flex'>
-                        <button type='button' id='cuvette-rotate-forward' onClick={handleCuvetteRotationForward}>Rotate Forward</button>
-                        <button type='button' id='cuvette-rotate-backwards' onClick={handleCuvetteRotationBackward}>Rotate Backwards</button>
+                        <button type='button' id='cuvette-rotate-forward' onClick={handleCuvetteRotationForward}>Rotate To Cuvette</button>
                     </div>
                 </div>
             </div>
             <div id='spectrometer-buttons' className='vertical-flex'>
                 <label className='label'>Spectrometer</label>
-                <button type='button' id='spectrometer-collect-button'>Spectrometer Collect Data</button>
+                <button type='button' id='spectrometer-collect-button' onClick={handleSpectrometerCollectData}>Spectrometer Collect Data</button>
+                <button type='button' id='spectromter-generate-button' onClick={handleSpectrometerGenerate}>Spectrometer Generate Image</button>
                 <div id='lightbulb'>
                     <input type='checkbox' name='lightbulb-on-indicator' id='lightbulb-on-indicator' onClick={handleLightbulbClick} ref={lightbulbOnIndicator}/>
                     <label htmlFor='lightbulb-on-indicator' className='label'>Lightbulb On/Off</label>
                 </div>
+                <div id='u2d2'>
+                    <input type='checkbox' name='u2d2-on-indicator' id='u2d2-on-indicator' onClick={handleU2D2Click} defaultChecked ref={u2d2OnIndicator}/>
+                    <label htmlFor='u2d2-on-indicator' className='label'>U2D2 On/Off</label>
+                </div>
+                <div id='spectrometer-file-select'>
+                    <h5>Spectrometer Options</h5>
+                    <button onClick={requestSpectrometerFiles}>Refresh</button>
+                    <ul className='vertical-flex'>
+                        {spectrometerFiles.map((file) => {
+                            return <label>
+                                <input type="checkbox" value={file} onChange={handleSpectrometerCheckbox}/>
+                                {file}
+                            </label>
+                        })}
+                    </ul>
+                    <ul>
+                        {selectedSpectrometerFiles.map((file) => {
+                            return <li>{file}</li>
+                        })}
+                    </ul>
+                </div>
             </div>
             <div id='spectrometer-data' className='vertical-flex'>
-                <img src={process.env.PUBLIC_URL + '/spectrometer_data.png'} alt="Spectrometer Data" />
+                <img src={process.env.PUBLIC_URL + '/gui_graph.png'} alt="Spectrometer Data" />
+            </div>
+            <div id='probe-depth-slider' className='vertical-slider vertical-flex'>
+                <label htmlFor='probe-depth-slider' className='label'>Soil Collector Depth</label>
+                <div id='probe-depth-actual' style={{ height: `${actualSoilCollectorDepth/100*100}px`}}></div>
+                {soilCollectorDepthMin} mm
+                <input name='probe-depth-slider' type='range' orient='vertical' defaultValue='0' min={0} max={100} onChange={handleProbeDepthSliderChange} ref={probeDepthSlider}></input>
+                {soilCollectorDepthMax} mm
+                <button type='button' onClick={handleProbeHomeClick}>Home</button>
+            </div>
+            <div id='probe-info'>
+                <h3>Probe Temp: {probeTemp}</h3>
+                <h3>Probe Moisture: {probeMoisture}</h3>
+            </div>
+
+            {/* Gimbal pano control */}
+            <div style={{padding: '0 0 50px 0', display: 'flex', flexDirection: 'column', marginRight: 'auto', }}>
+                {/* TODO add feedback */}
+                <h2>Gimbal Pano Control</h2>
+                <button onClick={() => controlPicture(0)}>Take Picture</button>
+                <button onClick={() => controlPicture(1)}>Make Panorama</button>
+                <button onClick={requestPano}>Request Pano</button>
+                <label htmlFor='gimbal-folder-name'>Folder Name</label>
+                <input type='text' name='gimbal-folder-name' id='gimbal-folder-name' placeholder='Folder Name' onChange={handleGimbalFolderChange} />
+                <button onClick={() => newFolder(gimbalFolderName)}>New Folder</button>
             </div>
         </div>
     );

@@ -234,7 +234,8 @@ const RosTopicCanvasGraph = ({ topicInfo, title, canvasHeight, canvasWidth }) =>
           onMouseLeave={handleMouseLeave}
         ></canvas>
       </div>
-      <div style={{ marginLeft: "5px", marginRight: '5px', width: '250px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
+      {/* Sorry for the magic # here on width -  */}
+      <div style={{ marginLeft: "5px", marginRight: '5px', whiteSpace: 'nowrap', overflow: 'hidden', width: '140px' }}>
         <div style={{ color: 'black', fontSize: '20px' }}>{title}</div>
         <div style={{ color: 'black', fontSize: '16px'}}>time: {hoveredValues.timestamp ? hoveredValues.timestamp : "N/A"}</div>
         {hoveredValues?.values &&

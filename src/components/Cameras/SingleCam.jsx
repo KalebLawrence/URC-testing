@@ -10,7 +10,6 @@ const attr_stream_resolution = 7;
 const attr_stream_fps = 9;
 
 function getUrl(cid) {
-  console.log(`id: ${cid}, type: ${typeof(cid)}`)
   if (cid === -1) {
     return "http://192.168.1.69:8889/wrist"
   } else if (cid === -2) {
@@ -18,12 +17,12 @@ function getUrl(cid) {
   } else if (cid >= 0) {
     return "http://192.168.1.69:8889/logi" + cid
   } else {
-    console.error(`Invalid cid ${cid} of type ${typeof(cid)}`)
+    console.error(`Invalid cid ${cid} of type ${typeof (cid)}`)
     return ''
   }
 }
 
-function make_res_obj (resStr, qualId)  {
+function make_res_obj(resStr, qualId) {
   const obj = {}
   obj.res = resStr;
   obj.quality_id = qualId;
@@ -40,7 +39,7 @@ const resolutions = [
 ]
 
 function flip(cid) {
-  let camera = document.getElementById('camera'+cid+'_frame');
+  let camera = document.getElementById('camera' + cid + '_frame');
   if (camera) {
     if (camera.style.transform === '') {
       camera.style.transform = 'rotate(180deg)';
@@ -71,7 +70,7 @@ const SingleCam = ({
   // Fisheye is hidden in index 80
   if (camera_id === 80) {
     camera_id = -2;
-    console.log('Changine camera_id to -2 for fisheye special case');
+    console.log('Changing camera_id to -2 for fisheye special case');
   }
 
   // TODO see if we can pass in the current quality from the parent component to default these correctly
@@ -134,6 +133,7 @@ const SingleCam = ({
   const title = 'cam_' + camera_id
   return (
     <div id={'camera' + camera_id} style={styles.container}>
+      <div style={styles.ID_display}>{camera_id}</div>
       <div>
         <iframe
           // style={styles.frameStyle}
@@ -145,77 +145,83 @@ const SingleCam = ({
       </div>
 
       {/* Controls for the camera */}
-      <div>
-        {/* First row of controls */}
+      <details style={{
+        pointerEvents: 'auto',
+        cursor: 'pointer'
+      }}>
+        <summary>Controls</summary>
         <div>
-          {/* Stop Stream button */}
-          <button onClick={() => streamUpdateFunc(camera_id, false, 0)} style={styles.startButton}>
-            Stop Stream
-          </button>
+          {/* First row of controls */}
+          <div>
+            {/* Stop Stream button */}
+            <button onClick={() => streamUpdateFunc(camera_id, false, 0)} style={styles.startButton}>
+              Stop Stream
+            </button>
 
-          {/* FPS input field */}
-          <input
-            style={styles.inputStyle}
-            type="text"
-            value={desired_fps}
-            onChange={(e) => {
-              if (e.target.value.length > 2) {
-                e.target.value = e.target.value.substring(0, 2); // limit input to 2 digits
-              }
-              const fps = parseInt(e.target.value);
-              if (!isNaN(fps)) {
-                if (fps > 0 && e.target.value[0] === '0') {
-                  e.target.value = e.target.value.substring(1); // remove leading zero if any
+            {/* FPS input field */}
+            <input
+              style={styles.inputStyle}
+              type="text"
+              value={desired_fps}
+              onChange={(e) => {
+                if (e.target.value.length > 2) {
+                  e.target.value = e.target.value.substring(0, 2); // limit input to 2 digits
                 }
-                setDesiredFps(e.target.value);
-              } else if (e.target.value === '') {
-                setDesiredFps('0')
-              } else {
-                console.warn(`Use numbers only for FPS input. Erroneous input: ${e.target.value}`);
-              }
-            }}
-          />
-          <button onClick={() => change_fps(parseInt(desired_fps))} style={styles.startButton}>
-            Set FPS
-          </button>
-        </div>
+                const fps = parseInt(e.target.value);
+                if (!isNaN(fps)) {
+                  if (fps > 0 && e.target.value[0] === '0') {
+                    e.target.value = e.target.value.substring(1); // remove leading zero if any
+                  }
+                  setDesiredFps(e.target.value);
+                } else if (e.target.value === '') {
+                  setDesiredFps('0')
+                } else {
+                  console.warn(`Use numbers only for FPS input. Erroneous input: ${e.target.value}`);
+                }
+              }}
+            />
+            <button onClick={() => change_fps(parseInt(desired_fps))} style={styles.startButton}>
+              Set FPS
+            </button>
+          </div>
 
-        {/* Second row of controls */}
-        <div style={{ marginTop: '8px' }}>
-          {/* Resolution dropdown */}
-          <select
-            style={styles.clickFix}
-            onChange={(e) => {
-              console.log(`Selected resolution ID: ${e.target.value} corresponds to ${resolutions.find(res => res.quality_id === parseInt(e.target.value)).res} (You must still press the button to set this)`);
-              setCurrentResolution(parseInt(e.target.value));
-            }}
-            defaultValue={currentResolution}
-          >
-            {resolutions.map((resObj, index) => (
-              <option key={index} value={resObj.quality_id}>
-                {resObj.res} {/* Display the resolution string */}
-              </option>
-            ))}
-          </select>
-          <button style={styles.startButton} onClick={() => {
-            change_res(currentResolution);
-          }}>
-            Set Resolution
-          </button>
-        </div>
+          {/* Second row of controls */}
+          <div style={{ marginTop: '8px' }}>
+            {/* Resolution dropdown */}
+            <select
+              style={styles.clickFix}
+              onChange={(e) => {
+                console.log(`Selected resolution ID: ${e.target.value} corresponds to ${resolutions.find(res => res.quality_id === parseInt(e.target.value)).res} (You must still press the button to set this)`);
+                setCurrentResolution(parseInt(e.target.value));
+              }}
+              defaultValue={currentResolution}
+            >
+              {resolutions.map((resObj, index) => (
+                <option key={index} value={resObj.quality_id}>
+                  {resObj.res} {/* Display the resolution string */}
+                </option>
+              ))}
+            </select>
+            <button style={styles.startButton} onClick={() => {
+              change_res(currentResolution);
+            }}>
+              Set Resolution
+            </button>
+          </div>
 
-        {/* Third row */}
-        <div style={{ marginTop: '8px' }}>
-          {/* Hardware restart */}
-          <button style={styles.hwResetButton} onClick={() => hardwareRestart()}>
-            Hardware Restart
-          </button>
-          {/* Flip buttons */}
-          <button onClick={() => flip(camera_id)} style={styles.utilityButton}>
-            Flip
-          </button>
+          {/* Third row */}
+          <div style={{ marginTop: '8px' }}>
+            {/* Hardware restart */}
+            <button style={styles.hwResetButton} onClick={() => hardwareRestart()}>
+              Hardware Restart
+            </button>
+            {/* Flip buttons */}
+            <button onClick={() => flip(camera_id)} style={styles.utilityButton}>
+              Flip
+            </button>
+          </div>
         </div>
-      </div>
+      </details>
     </div>
   );
 }
@@ -224,12 +230,21 @@ const styles = {
   container: {
     position: 'absolute',
     left: 0,
-    top: 0,  
+    top: 0,
     transform: 'translateY(55px)',
     pointerEvents: 'none',
     backgroundColor: 'lightgray',
     padding: '4px',
     borderRadius: '6px',
+  },
+  ID_display: {
+    borderRadius: '8px',
+    margin: '3px',
+    position: 'absolute',
+    fontSize: '2em',
+    color: 'white',
+    backgroundColor: 'gray',
+    opacity: 0.4,
   },
   frameStyle: {
     width: '320px',

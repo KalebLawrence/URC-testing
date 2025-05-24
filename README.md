@@ -75,3 +75,57 @@ python3 src/components/Cameras/test_webcam.py
  - Diagnostis
    - Signal Strength [ ]
    - Ping [ ]
+- Layouts
+  - [x] Tabs
+  - [ ] Drag and drop windows with saveable configurations
+- Data and all tabs
+  - [x] current and voltage for all motors
+  - [x] communication state - delay, signal strength
+  - [x] individual device restart
+  - [x] graph any numbered topic
+  - [ ] map view with camera FOVs, add gps points
+  - [ ] color scale for text on motors
+- Cameras
+  - [x] save images
+  - [x] swap camera
+  - [x] set resolution
+- Autonomy
+  - [x] add points
+  - [ ] add points with meta data
+  - [ ] autogenerate generate long path
+  - [ ] as google-mapish as possible
+  - [ ] success state
+- Manipulator
+  - [ ] visualize manipulator using urdf, three fiber
+  - [ ] autonomy mode - click, plan, show, execute
+- Science
+  - Soil collection
+    - [x] Linear rails
+      - raise/lower 
+      - visualize position
+    - [x] Spinning soil collectors
+      - dynamixel
+      - speed, direction, on/off
+      - visualizing position
+      - move to home position
+    - [x] Peristaltic pumps
+      - dynamixel
+      - directiom, speed, visualization
+      - start/stop
+  - Lab
+    - [x] Carousel
+      - Rotate to indices
+      - Pump chemical agents
+    - [x] Spectrometry
+      - Collect data
+      - Graph data 
+      - Save data
+      - bulb on and off
+  - Drill soil collection
+    - [x] Linear rails
+      - raise/lower 
+      - visualize position
+    - [x] Drill
+      - speed
+      - direction
+      - start/stop
