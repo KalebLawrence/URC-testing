@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import ROSLIB from 'roslib';
 
 const ros = new ROSLIB.Ros({
@@ -6,18 +6,6 @@ const ros = new ROSLIB.Ros({
 });
 
 const ResetMotor = ({ motorTopicPath, label }) => {
-    const [dataType1, setDataType1] = useState({
-        motorTemperatureC: 0.0,
-        voltageVolts: 0.0,
-        errorStatus: 0.0,
-    });
-
-    const [dataType2, setDataType2] = useState({
-        currentAmps: 0.0,
-        speedDps: 0.0,
-    });
-
-    const [error, setError] = useState(null);
     const [isHovered, setIsHovered] = useState(false);
     const [isClicked, setIsClicked] = useState(false);
     const [countdown, setCountdown] = useState(null);
@@ -26,20 +14,20 @@ const ResetMotor = ({ motorTopicPath, label }) => {
 
     const resetTopic = `${motorTopicPath}/send/reset`;
 
+    const resetPub = new ROSLIB.Topic({
+        ros: ros,
+        name: resetTopic,
+        messageType: 'controls_msgs/msg/SystemResetMsgSentParams',
+    });
+
     const handleResetButtonClick = () => {
+        console.log('Reset ' + label + ' button clicked towards ' + resetTopic);
         if (countdownTimerRef.current) {
             clearInterval(countdownTimerRef.current);
             countdownTimerRef.current = null;
         }
 
-        const resetPub = new ROSLIB.Topic({
-            ros: ros,
-            name: resetTopic,
-            messageType: 'controls_msgs/msg/SystemResetMsgSentParams',
-        });
-
-        const msg = new ROSLIB.Message({});
-        resetPub.publish(msg);
+        resetPub.publish(new ROSLIB.Message({}));
 
         setIsClicked(true);
         setCountdown(1);

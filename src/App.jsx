@@ -40,7 +40,7 @@ const styles = {
   },
   motorGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(2, 1fr)",  // For drivetrain: 2x2 grid
+    gridTemplateColumns: "repeat(3, 1fr)",  // For drivetrain: 2x2 grid
     gridTemplateRows: "repeat(2, 1fr)",
     gap: "10px",
   },
@@ -75,6 +75,7 @@ const styles = {
 const drivebaseConfig = [
   { label: "front (L)", motorTopicPath: "/drivetrain/front_left" },
   { label: "front (R)", motorTopicPath: "/drivetrain/front_right" },
+  { label: "drill", motorTopicPath: "/science/drill" }, // Doesn't actually go here but it looks better this way
   { label: "back (L)", motorTopicPath: "/drivetrain/back_left" },
   { label: "back (R)", motorTopicPath: "/drivetrain/back_right" },
 ];

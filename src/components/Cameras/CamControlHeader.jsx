@@ -51,6 +51,7 @@ const cameras = [
   new_camera(scoops_id, 'Scoops'),
   new_camera(carousel_id, 'Carousel'),
   new_camera(drill_id, 'Drill Cam'),
+  new_camera(32, 'test'),
 ]
 
 /** Copied from settings.hpp
