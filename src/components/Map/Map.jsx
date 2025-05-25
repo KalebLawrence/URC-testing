@@ -28,7 +28,7 @@ const MapPage = () => {
 
     const waypointTopic = "/autonomy/waypoint_receiver"
     const positionTopic = "/mavros/global_position/global"
-    const rotationTopic = "/mavros/imu/data";
+    const rotationTopic = "/health_monitor/chassis_orientation";
 
     var positionListener = new ROSLIB.Topic({
         ros: ros,
@@ -36,7 +36,7 @@ const MapPage = () => {
         messageType: 'sensor_msgs/NavSatFix'
     });
 
-    positionListener.subscribe((message) => {
+    useEffect(() => {positionListener.subscribe((message) => {
         setRoverPosition({latitude: message.latitude, longitude: message.longitude});
 
         if(roverPath.length === 0)
@@ -44,18 +44,17 @@ const MapPage = () => {
         else
             setRoverPath([...roverPath, [message.longitude, message.latitude]]);
     }
-    );
+    )}, []);
 
     var rotationListener = new ROSLIB.Topic({
         ros: ros,
         name: rotationTopic,
-        messageType: 'sensor_msgs/msg/Imu'
+        messageType: 'geometry_msgs/msg/Vector3'
     });
 
-    rotationListener.subscribe((message) => {
-        var z = Math.atan2(2 * (message.orientation.w * message.orientation.z + message.orientation.x * message.orientation.y), 1 - 2 * (message.orientation.y * message.orientation.y + message.orientation.z * message.orientation.z));
-        setRoverOrientation(z);
-    });
+    useEffect(() => {rotationListener.subscribe((message) => {
+        setRoverOrientation(message.z);
+    })}, []);
 
     var waypointPublisher = new ROSLIB.Topic({
         ros: ros,
@@ -225,7 +224,7 @@ const MapPage = () => {
                         <img src={Pin} height={32} style={{paddingbottom: 32}}></img>
                     </Marker>
                 ))}
-                <Marker longitude={roverPosition.longitude} latitude={roverPosition.latitude} rotation={((roverRotation + Math.PI/2) * 180 / Math.PI) % 360}>
+                <Marker longitude={roverPosition.longitude} latitude={roverPosition.latitude} rotation={ (-roverRotation * (180 / Math.PI) + 360) % 360 }>
                     <img src={Rover} height={32}></img>
                 </Marker>
                 {selectedMarker >= 0 && 
