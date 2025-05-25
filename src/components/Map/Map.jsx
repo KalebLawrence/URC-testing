@@ -7,7 +7,8 @@ import Waypoint from './Waypoint'
 import 'maplibre-gl/dist/maplibre-gl.css';
 import ROSLIB from 'roslib';
 import {useEffect} from 'react';
-import myStyle from './style.json';
+import satelliteStyle from './satellite.json';
+import costmapStyle from './costmap.json';
 
 const ros = new ROSLIB.Ros({
     url: 'ws://localhost:9090',
@@ -21,6 +22,7 @@ const MapPage = () => {
     const [isLoaded, setIsLoaded] = React.useState(false);
     const [roverRotation, setRoverOrientation] = React.useState(0);
     const [viewState, setViewState] = React.useState({});
+    const [mapStyle, setMapStyle] = React.useState(satelliteStyle);
 
     // MDRS: 38.406379360537635, -110.7916846144491
 
@@ -201,7 +203,7 @@ const MapPage = () => {
             }}
             onMove={(viewState) => setViewState(viewState.viewState)}
             style={{width: '75vh', height: '100vh',display: "inline-block"}}    
-            mapStyle={myStyle}
+            mapStyle={mapStyle}
             onClick = {addMarker}
             onLoad = {() => setIsLoaded(true)}>
                 {markerLocations.map((marker, index) => (
@@ -258,7 +260,7 @@ const MapPage = () => {
                          "line-width": 5
                          }}
                      />
-                 </Source>
+                 </Source> 
                  }
                 {isLoaded && selectedMarker >= 0 &&
                     <Source id="point-source" type="geojson" data={{
@@ -281,6 +283,9 @@ const MapPage = () => {
                 }
             </Map>
             <div style={{width:"25vh", display: "inline-block", verticalAlign: "top"}}>
+                <div>
+                    <button onClick={() => setMapStyle(mapStyle === satelliteStyle ? costmapStyle : satelliteStyle)}>{mapStyle === satelliteStyle ? "Costmap" : "Satellite"}</button>
+                </div>
                 <h1>Waypoints:</h1>
                 <ul>
                     {markerLocations.map((marker) => 

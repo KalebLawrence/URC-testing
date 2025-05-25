@@ -12,4 +12,7 @@ echo "Installing dependencies..."
 (npm install) &
 
 echo "Starting the webpage..."
-(npm start)
+(npm start) &
+
+echo "Starting map Server..."
+(npx http-server ./src/components/Map/ --cors)
