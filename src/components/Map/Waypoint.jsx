@@ -9,6 +9,7 @@ export default function Waypoint(props) {
     const [tempLatitude, setTempLatitude] = useState(props.marker.latitude);
     return (
         <div style={{fontSize: 15, padding: 5, border: "1px solid black"}}>
+            <h4>Waypoint #: {props.index}</h4>
             <button onClick={() => props.moveFunction(props.index, props.index - 1)}>Move Up</button>
             <button onClick={() => props.moveFunction(props.index, props.index + 1)}>Move Down</button>
             <label for="latitude">Latitude:</label>
