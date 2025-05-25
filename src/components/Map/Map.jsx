@@ -136,6 +136,17 @@ const MapPage = () => {
         setMarkerLocations(newMarkers);
     }
 
+    const moveMarker = (index, newIndex) => {
+        if(newIndex > markerLocations.length - 1 || newIndex < 0) {
+            return;
+        }
+        const temp = markerLocations[newIndex];
+        const newMarkers = [...markerLocations];
+        newMarkers[newIndex] = newMarkers[index];
+        newMarkers[index] = temp;
+        setMarkerLocations(newMarkers);
+    }
+
     function removeMarker() {
         if(selectedMarker >= 0) {
             const newMarkers = [...markerLocations];
@@ -291,7 +302,7 @@ const MapPage = () => {
                 <ul>
                     {markerLocations.map((marker) => 
                     <li style={{listStyle: "none"}}>
-                            <Waypoint props={{marker: marker, stateFunction: updateMarker, index:markerLocations.indexOf(marker)}}></Waypoint>
+                            <Waypoint props={{marker: marker, stateFunction: updateMarker, moveFunction: moveMarker, index:markerLocations.indexOf(marker)}}></Waypoint>
                     </li>)}
                 </ul>
                 <button onClick={submitMarkers}>Submit Markers</button>
