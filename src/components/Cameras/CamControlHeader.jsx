@@ -51,7 +51,6 @@ const cameras = [
   new_camera(scoops_id, 'Scoops'),
   new_camera(carousel_id, 'Carousel'),
   new_camera(drill_id, 'Drill Cam'),
-  new_camera(32, 'test'),
 ]
 
 /** Copied from settings.hpp
@@ -91,6 +90,7 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
   const [selectedCameraId, setSelectedCameraId] = React.useState(cameras[0].id); // Default to the first camera (will be the one displayed in the list)
   const [currentQuality, setCurrentQuality] = React.useState(2);
   const [armMode, setArmMode] = React.useState(ES_Indicator); // Default to ES mode
+  const [drillMode, setDrillMode] = React.useState(false); // Default to false, not in drill mode
 
   return (
     <div style={styles.headerContainer}>
@@ -128,6 +128,20 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
           ))}
         </select>
       </div>
+
+      {/* Numeric warning Button for STREAM starting (quality based) */}
+      <button onClick={() => {
+        if (currentQuality >= 6) {
+          var ret = window.confirm(`Starting a stream at quality ${currentQuality} (${qualities[currentQuality]}) may cause performance issues. Are you sure you want to continue?`);
+          if (!ret) {
+            return; // User cancelled
+          }
+        }
+        streamUpdateFunc(selectedCameraId, true, currentQuality)
+      }}
+        style={styles.startStreamButton}>
+        Start Stream
+      </button>
 
       <div>
         <button onClick={() => {
@@ -356,19 +370,199 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
         </button>
       </div>
 
-      {/* Numeric warning Button for STREAM starting (quality based) */}
-      <button onClick={() => {
-        if (currentQuality >= 6) {
-          var ret = window.confirm(`Starting a stream at quality ${currentQuality} (${qualities[currentQuality]}) may cause performance issues. Are you sure you want to continue?`);
-          if (!ret) {
-            return; // User cancelled
-          }
-        }
-        streamUpdateFunc(selectedCameraId, true, currentQuality)
-      }}
-        style={styles.startButton}>
-        Start Stream
-      </button>
+      <div styles={{}}>science →</div>
+      <div>
+        <div style={{ display: 'flex', flexDirection: 'row' }}>
+          <button onClick={() => {
+            // Start by opening any cameras that we want to drive with
+            streamUpdateFunc(front_under_id, true, 4); // Front under, 640x360, 5fps
+            streamUpdateFunc(front_id, true, 1); // Front, 320x180, 5fps
+            streamUpdateFunc(gimbal_id, true, 2); // Gimbal, DOESNT MATTER (NOTE: DRIVER MUST CHANGE RESOLUTION MANUALLY)
+            streamUpdateFunc(l_hip_id, true, 1); // Left hip, 320x180, 5fps
+            streamUpdateFunc(r_hip_id, true, 1); // Right hip, 320x180, 5fps
+            streamUpdateFunc(rear_under_id, true, 1); // Rear under, 320x180, 5fps
+            streamUpdateFunc(scoops_id, true, 4); // 640x360, 10fps (need to see dirt moving)
+            streamUpdateFunc(drill_id, true, 4); // Drill cam for lining up - will restart after - 320x180, 5fps
+            // Going to just leave this be, no killing here - that way we can restore cameras after starting drill without losing them
+            setDrillMode(false); // Not in drill mode
+          }}
+            style={styles.presetButton}>
+            Drive
+          </button>
+          <button onClick={() => {
+            // STOP some unimportant drive cameras (the rest can be killed manually - don't wanna kill vis too fast)
+            streamUpdateFunc(l_hip_id, false, 1);
+            streamUpdateFunc(r_hip_id, false, 1);
+            streamUpdateFunc(scoops_id, false, 1);
+            streamUpdateFunc(front_id, false, 1);
+            streamUpdateFunc(rear_under_id, false, 1);
+
+            // Start the drill procedure cameras. Note this may have some overlap - that's fine, i'll kill them myself
+            streamUpdateFunc(carousel_id, true, 4);
+
+            setDrillMode(true);
+          }}
+            style={{ ...styles.presetButton, marginLeft: 'auto' }}>
+            Drill
+          </button>
+          </div>
+          <button onClick={() => {
+            // Only do it right if we find one, otherwise do it scuffed because we don't know which canvas is right OR one is missing
+            if (camBarList) {
+              // Find every single one - if we can't find it, we don't need it
+              const frontRect = camBarList.find(obj => obj.name === front_cam_name);
+              const frontUnderRect = camBarList.find(obj => obj.name === front_under_cam_name);
+              const lHipRect = camBarList.find(obj => obj.name === l_hip_cam_name);
+              const rHipRect = camBarList.find(obj => obj.name === r_hip_cam_name);
+              const gimbalRect = camBarList.find(obj => obj.name === gimbal_cam_name);
+              const rearRect = camBarList.find(obj => obj.name === rear_under_cam_name);
+              const scoopsRect = camBarList.find(obj => obj.name === scoops_cam_name);
+              const drillRect = camBarList.find(obj => obj.name === drill_cam_name);
+              const carouselRect = camBarList.find(obj => obj.name === carousel_cam_name);
+
+              if (drillMode) {
+                // Drilling cams left, carousel right
+                if (frontUnderRect) {
+                  frontUnderRect.set({
+                    left: 0,  // Move right
+                    top: 0,   // Move down
+                    scaleX: 2, // Scale horizontally
+                    scaleY: 2  // Scale vertically
+                  });
+
+                  frontUnderRect.fire('moving');
+                  frontUnderRect.fire('scaling');
+                }
+                if (drillRect) {
+                  drillRect.set({
+                    left: 0,  // Move right
+                    top: 450,   // Move down
+                    scaleX: 2, // Scale horizontally
+                    scaleY: 2  // Scale vertically
+                  });
+
+                  drillRect.fire('moving');
+                  drillRect.fire('scaling');
+                }
+                if (gimbalRect) {
+                  gimbalRect.set({
+                    left: 700,  // Move right
+                    top: 450,   // Move down
+                    scaleX: 2, // Scale horizontally
+                    scaleY: 2  // Scale vertically
+                  });
+
+                  gimbalRect.fire('moving');
+                  gimbalRect.fire('scaling');
+                }
+                if (carouselRect) {
+                  carouselRect.set({
+                    left: 700,  // Move right
+                    top: 0,   // Move down
+                    scaleX: 2, // Scale horizontally
+                    scaleY: 2  // Scale vertically
+                  });
+
+                  carouselRect.fire('moving');
+                  carouselRect.fire('scaling');
+                }
+              } else {
+                // Prioritize ideal driving setup around front under (for ground clearance)
+                if (frontRect) {
+                  frontRect.set({
+                    left: 890,  // Move right
+                    top: 0,   // Move down
+                    scaleX: 0.85, // Scale horizontally
+                    scaleY: 0.85  // Scale vertically
+                  });
+
+                  frontRect.fire('moving');
+                  frontRect.fire('scaling');
+                }
+                if (lHipRect) {
+                  lHipRect.set({
+                    left: 610,  // Move right
+                    top: 0,   // Move down
+                    scaleX: 0.85, // Scale horizontally
+                    scaleY: 0.85  // Scale vertically
+                  });
+
+                  lHipRect.fire('moving');
+                  lHipRect.fire('scaling');
+                }
+                if (rHipRect) {
+                  rHipRect.set({
+                    left: 1170,  // Move right
+                    top: 0,   // Move down
+                    scaleX: 0.85, // Scale horizontally
+                    scaleY: 0.85  // Scale vertically
+                  });
+
+                  rHipRect.fire('moving');
+                  rHipRect.fire('scaling');
+                }
+                if (rearRect) {
+                  rearRect.set({
+                    left: 890,  // Move right
+                    top: 210,   // Move down (leaves some room for controls)
+                    scaleX: 0.85, // Scale horizontally
+                    scaleY: 0.85  // Scale vertically
+                  });
+
+                  rearRect.fire('moving');
+                  rearRect.fire('scaling');
+                }
+                if (frontUnderRect) {
+                  frontUnderRect.set({
+                    left: 0,  // Move right
+                    top: 450,   // Move down
+                    scaleX: 2, // Scale horizontally
+                    scaleY: 2  // Scale vertically
+                  });
+
+                  frontUnderRect.fire('moving');
+                  frontUnderRect.fire('scaling');
+                }
+                if (gimbalRect) {
+                  gimbalRect.set({
+                    left: 700,  // Move right
+                    top: 450,   // Move down
+                    scaleX: 2, // Scale horizontally
+                    scaleY: 2  // Scale vertically
+                  });
+
+                  gimbalRect.fire('moving');
+                  gimbalRect.fire('scaling');
+                }
+                if (scoopsRect) {
+                  scoopsRect.set({
+                    left: 0,  // Move right
+                    top: 0,   // Move down
+                    scaleX: 1.1, // Scale horizontally
+                    scaleY: 1.1  // Scale vertically
+                  });
+
+                  scoopsRect.fire('moving');
+                  scoopsRect.fire('scaling');
+                }
+                if (drillRect) {
+                  drillRect.set({
+                    left: 400,  // Move right
+                    top: 200,   // Move down
+                    scaleX: 1.1, // Scale horizontally
+                    scaleY: 1.1  // Scale vertically
+                  });
+
+                  drillRect.fire('moving');
+                  drillRect.fire('scaling');
+                }
+              }
+            }     
+          }}
+            style={styles.presetButton}>
+            Adjust position
+        </button>
+      </div>
     </div>
   );
 }
@@ -386,6 +580,14 @@ const styles = {
   startButton: {
     padding: '10px 20px',
     backgroundColor: '#007BFF',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '5px',
+    cursor: 'pointer',
+  },
+  startStreamButton: {
+    padding: '10px 20px',
+    backgroundColor: '#CF9900',
     color: '#fff',
     border: 'none',
     borderRadius: '5px',

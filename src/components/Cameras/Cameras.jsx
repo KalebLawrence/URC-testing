@@ -144,25 +144,21 @@ const Cameras = ({ label, url }) => {
 
       console.log(`published ${cid} start at quality ${reqQuality} `)
     } else {
-      // Warn the user before ending the stream
-      var ret = window.confirm(`Are you sure you want to stop the stream for camera ${cid}?`);
-      if (ret) {
-        // Stop and remove the camera
-        if (streamingCams.includes(effcid)) {
-          setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== effcid));
-          removeCameraBar(cid);
-        }
-
-        const msg = {
-          command_type: stream_stop, // stream stop
-          camera_id: cid, // current camera
-          quality: 0, // irrelevant
-          attribute: 100, // doesn't matter
-          attr_value: 0 // doesn't matter
-        }
-
-        cm_msg.publish(new ROSLIB.Message(msg));
+      // Stop and remove the camera
+      if (streamingCams.includes(effcid)) {
+        setStreamingCams((prevCams) => prevCams.filter((cam) => cam !== effcid));
+        removeCameraBar(cid);
       }
+
+      const msg = {
+        command_type: stream_stop, // stream stop
+        camera_id: cid, // current camera
+        quality: 0, // irrelevant
+        attribute: 100, // doesn't matter
+        attr_value: 0 // doesn't matter
+      }
+
+      cm_msg.publish(new ROSLIB.Message(msg));
     }
   };
 
