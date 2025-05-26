@@ -12,6 +12,8 @@ import ArmDebug from "./components/Manipulator/ArmDebug";
 
 import GimbalControl from "./components/Misc/GimbalControl";
 
+import PoseData from "./components/Misc/PoseData";
+
 
 const styles = {
   container: {
@@ -173,6 +175,9 @@ const App = () => {
           </div>
           <div>
             <GimbalControl/>
+          </div>
+          <div>
+            <PoseData/>
           </div>
         </div>
       </div>

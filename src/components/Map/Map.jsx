@@ -6,7 +6,7 @@ import Rover from './robot.png';
 import Waypoint from './Waypoint'
 import 'maplibre-gl/dist/maplibre-gl.css';
 import ROSLIB from 'roslib';
-import {useEffect} from 'react';
+import {useEffect, useRef} from 'react';
 import satelliteStyle from './satellite.json';
 import costmapStyle from './costmap.json';
 
@@ -23,10 +23,14 @@ const MapPage = () => {
     const [roverRotation, setRoverOrientation] = React.useState(0);
     const [viewState, setViewState] = React.useState({});
     const [mapStyle, setMapStyle] = React.useState(satelliteStyle);
+    const [goalStatus, setGoalStatus] = React.useState(false);
+    const [autonomyStatus, setAutonomyStatus] = React.useState(false);
+    const [selectedAutonomyMode, setSelectedAutonomyMode] = React.useState(true);
+
+    const desiredSpeed = useRef(1); // Percentage from 0 to 1, where 1 is full speed
 
     // MDRS: 38.406379360537635, -110.7916846144491
 
-    const waypointTopic = "/autonomy/waypoint_receiver"
     const positionTopic = "/mavros/global_position/global"
     const rotationTopic = "/health_monitor/chassis_orientation";
 
@@ -39,10 +43,9 @@ const MapPage = () => {
     useEffect(() => {positionListener.subscribe((message) => {
         setRoverPosition({latitude: message.latitude, longitude: message.longitude});
 
-        if(roverPath.length === 0)
-            setRoverPath([[message.latitude, message.longitude]])
-        else
-            setRoverPath([...roverPath, [message.longitude, message.latitude]]);
+        var newPath = roverPath;
+        newPath.push([message.longitude, message.latitude]);
+        setRoverPath(newPath);
     }
     )}, []);
 
@@ -71,6 +74,8 @@ const MapPage = () => {
         }
     };
 
+    console.log(lines);
+
     const roverLines = {
         type: "Feature",
         properties: {},
@@ -79,6 +84,8 @@ const MapPage = () => {
             coordinates: roverPath.map(position => position)
         }
     }
+
+    console.log(roverLines);
 
     useEffect(() => {
         ros.on('connection', () => {
@@ -163,29 +170,6 @@ const MapPage = () => {
         return metersPerPixel;
     }
 
-    const customStyle = {
-        "version": 8,
-        "sources": {
-          "number": {
-            "type": "vector",
-            "url": "http://localhost:8080/tiles/{z}/{x}/{y}.pbf",
-          }
-        },
-        "layers": [
-          {
-            "id": "number",
-            "type": "fill",
-            "source": "number",
-            "source-layer": "number",
-            "layout": {},
-            "paint": {
-              "fill-color": "#888",
-              "fill-opacity": 0.5
-            }
-          }
-        ]
-      }
-
     const submitMarkers = () => {
         let i = 0;
         markerLocations.forEach((marker) => {
@@ -204,6 +188,74 @@ const MapPage = () => {
         });
     }
 
+    const autonomyStatusSubscriber = new ROSLIB.Topic({
+        ros: ros,
+        name: '/autonomy/is_autonomous',
+        messageType: 'std_msgs/msg/Bool'
+    });
+    const goalAlertSubscriber = new ROSLIB.Topic({
+        ros: ros,
+        name: '/autonomy/goal_alert',
+        messageType: 'std_msgs/msg/Bool'
+    });
+
+    useEffect(() => {autonomyStatusSubscriber.subscribe((message) => {
+        setAutonomyStatus(message.data);
+    })}, []);
+    useEffect(() => {goalAlertSubscriber.subscribe((message) => {
+        if(message.data === true) {
+            window.alert("Goal Reached!"); // TODO: For some reason this triggers twice, fix at some point
+        }
+        setGoalStatus(message.data); 
+    });}, []);
+
+    // Takes the first waypoint in the future waypoints queue to the current waypoint
+    const autonomyQueuePopPublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/autonomy/waypoint_pop',
+        messageType: 'std_msgs/msg/Empty'
+    });
+    const autonomyQueuePop = () => {
+        autonomyQueuePopPublisher.publish(new ROSLIB.Message({}));
+    }
+
+    // Resets the autonomy queue
+    const autonomyQueueClearPublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/autonomy/waypoint_clear',
+        messageType: 'std_msgs/msg/Empty'
+    });
+    const autonomyQueueClear = () => {
+        autonomyQueueClearPublisher.publish(new ROSLIB.Message({}));
+    };
+    
+    // Toggles between autonomy and teleop mode
+    const autonomyDriveToAutoPublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/drivetrain/indicator_cmd_vel',
+        messageType: 'std_msgs/msg/Bool'
+    });
+    const autonomyDriveToAuto = () => {
+        if(!window.confirm("Are you sure you want to toggle " + (selectedAutonomyMode ? "Autonomy Mode" : "Teleop Mode") + "?")) {
+            return;
+        }
+        autonomyDriveToAutoPublisher.publish(new ROSLIB.Message({data: !selectedAutonomyMode}));
+        setSelectedAutonomyMode(!selectedAutonomyMode);
+    };
+    const autonomySetSpeedPublisher = new ROSLIB.Topic({
+        ros: ros,
+        name: '/drivetrain/speed_multiplier',
+        messageType: 'std_msgs/msg/Float32'
+    });
+    const autonomySetSpeed = () => {
+        const speed = parseFloat(desiredSpeed.current.value);
+        if(isNaN(speed) || speed < 0 || speed > 1) {
+            console.error("Invalid speed value entered.");
+            return;
+        }
+        autonomySetSpeedPublisher.publish(new ROSLIB.Message({data: speed}));
+    };
+
     return (
         <div>
             <Map
@@ -216,6 +268,7 @@ const MapPage = () => {
             style={{width: '75vh', height: '100vh',display: "inline-block"}}    
             mapStyle={mapStyle}
             onClick = {addMarker}
+            dragRotate={false}
             onLoad = {() => setIsLoaded(true)}>
                 {markerLocations.map((marker, index) => (
                     <Marker key={index} 
@@ -296,6 +349,15 @@ const MapPage = () => {
             <div style={{width:"25vh", display: "inline-block", verticalAlign: "top"}}>
                 <div>
                     <button onClick={() => setMapStyle(mapStyle === satelliteStyle ? costmapStyle : satelliteStyle)}>{mapStyle === satelliteStyle ? "Costmap" : "Satellite"}</button>
+                </div>
+                <div>
+                    <h1>Autonomy Status: {autonomyStatus === false ? "Teleop" : goalStatus === false ? "Autonomy" : "Goal"}</h1>
+                    <button onClick={autonomyQueuePop}>Pop From Queue</button>
+                    <button onClick={autonomyQueueClear}>Clear Queue</button>
+                    <button onClick={autonomyDriveToAuto}>Switch To {selectedAutonomyMode === true ? "Autonomy" : "Teleop"}</button><br/>
+                    <label for="speed_input">Speed:</label>
+                    <input type="number" id="speed_input" name="speed_input" min="0" max="1" step="0.01" ref={desiredSpeed} defaultValue={1}/>
+                    <button onClick={autonomySetSpeed}>Speed</button>
                 </div>
                 <h1>Waypoints:</h1>
                 <ul>

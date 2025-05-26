@@ -23,7 +23,7 @@ export default function Waypoint(props) {
                         return <option value={index+1}>{value.slice(1)}</option>
                     })
                 }
-            </select>
+            </select><br/>
             <label for="radius">Radius: </label>
             <input type="number" id="radius" name="radius" value={props.marker.radius} onChange={(e) => props.stateFunction(props.index, {...props.marker, radius: Number(e.target.value)})}></input>
         </div>
