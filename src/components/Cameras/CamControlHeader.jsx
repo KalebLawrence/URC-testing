@@ -173,10 +173,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
             // Move all found elements
             if (frontRect) {
               frontRect.set({
-                left: 200,  // Move right
-                top: 220,   // Move down
-                scaleX: 1.3, // Scale horizontally
-                scaleY: 1.3  // Scale vertically
+                left: 580,  // Move right
+                top: 340,   // Move down
+                scaleX: 2.3, // Scale horizontally
+                scaleY: 2.3  // Scale vertically
               });
 
               frontRect.fire('moving');
@@ -184,10 +184,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
             }
             if (leftRect) {
               leftRect.set({
-                left: 0,  // Move right
+                left: 100,  // Move right
                 top: 0,   // Move down
-                scaleX: 0.85, // Scale horizontally
-                scaleY: 0.85  // Scale vertically
+                scaleX: 1.75, // Scale horizontally
+                scaleY: 1.75  // Scale vertically
               });
 
               leftRect.fire('moving');
@@ -195,10 +195,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
             }
             if (rightRect) {
               rightRect.set({
-                left: 600,  // Move right
+                left: 1240,  // Move right
                 top: 0,   // Move down
-                scaleX: 0.85, // Scale horizontally
-                scaleY: 0.85  // Scale vertically
+                scaleX: 1.75, // Scale horizontally
+                scaleY: 1.75  // Scale vertically
               });
 
               rightRect.fire('moving');
@@ -206,10 +206,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
             }
             if (frontUnderRect) {
               frontUnderRect.set({
-                left: 300,  // Move right
+                left: 670,  // Move right
                 top: 0,   // Move down
-                scaleX: 0.85, // Scale horizontally
-                scaleY: 0.85  // Scale vertically
+                scaleX: 1.75, // Scale horizontally
+                scaleY: 1.75  // Scale vertically
               });
 
               frontUnderRect.fire('moving');
@@ -218,9 +218,9 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
             if (fisheyeRect) {
               fisheyeRect.set({
                 left: 0,  // Move right
-                top: 500,   // Move down
-                scaleX: 0.85, // Scale horizontally
-                scaleY: 0.85  // Scale vertically
+                top: 450,   // Move down
+                scaleX: 1.85, // Scale horizontally
+                scaleY: 1.85  // Scale vertically
               });
 
               fisheyeRect.fire('moving');
@@ -228,10 +228,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
             }
             if (gimbalRect) {
               gimbalRect.set({
-                left: 600,  // Move right
-                top: 500,   // Move down
-                scaleX: 0.85, // Scale horizontally
-                scaleY: 0.85  // Scale vertically
+                left: 1330,  // Move right
+                top: 355,   // Move down
+                scaleX: 2.2, // Scale horizontally
+                scaleY: 2.2  // Scale vertically
               });
 
               gimbalRect.fire('moving');
@@ -239,10 +239,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
             }
             if (rearUnderRect) {
               rearUnderRect.set({
-                left: 300,  // Move right
-                top: 500,   // Move down
-                scaleX: 0.85, // Scale horizontally
-                scaleY: 0.85  // Scale vertically
+                left: 690,  // Move right
+                top: 790,   // Move down
+                scaleX: 1.5, // Scale horizontally
+                scaleY: 1.5  // Scale vertically
               });
 
               rearUnderRect.fire('moving');
@@ -281,7 +281,7 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
           }}
             style={{ ...styles.presetButton, marginLeft: 'auto' }}>
             ES
-            </button>
+          </button>
           </div>
           <button onClick={() => {
             // Only do it right if we find one, otherwise do it scuffed because we don't know which canvas is right OR one is missing
@@ -298,8 +298,8 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 wristRect.set({
                   left: 0,  // Move right
                   top: 0,   // Move down
-                  scaleX: 1.85, // Scale horizontally
-                  scaleY: 1.85  // Scale vertically
+                  scaleX: 2.7, // Scale horizontally
+                  scaleY: 2.7  // Scale vertically
                 });
 
                 wristRect.fire('moving');
@@ -307,10 +307,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
               }
               if (elbowRect) {
                 elbowRect.set({
-                  left: 620,  // Move right
+                  left: 880,  // Move right
                   top: 0,   // Move down
-                  scaleX: 1.85, // Scale horizontally
-                  scaleY: 1.85  // Scale vertically
+                  scaleX: 2.7, // Scale horizontally
+                  scaleY: 2.7  // Scale vertically
                 });
 
                 elbowRect.fire('moving');
@@ -319,9 +319,9 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
               if (frontUnderRect) {
                 frontUnderRect.set({
                   left: 0,  // Move right
-                  top: 400,   // Move down
-                  scaleX: 1.3, // Scale horizontally
-                  scaleY: 1.3  // Scale vertically
+                  top: 530,   // Move down
+                  scaleX: 2.2, // Scale horizontally
+                  scaleY: 2.2  // Scale vertically
                 });
 
                 frontUnderRect.fire('moving');
@@ -329,10 +329,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
               }
               if (frontRect) {
                 frontRect.set({
-                  left: 430,  // Move right
-                  top: 400,   // Move down
-                  scaleX: 1.3, // Scale horizontally
-                  scaleY: 1.3  // Scale vertically
+                  left: 720,  // Move right
+                  top: 530,   // Move down
+                  scaleX: 2.2, // Scale horizontally
+                  scaleY: 2.2  // Scale vertically
                 });
 
                 frontRect.fire('moving');
@@ -341,10 +341,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
               if (armMode === Delivery_Indicator) {
                 if (fisheyeRect) {
                   fisheyeRect.set({
-                    left: 855,  // Move right
-                    top: 380,   // Move down
-                    scaleX: 1.2, // Scale horizontally
-                    scaleY: 1.2  // Scale vertically
+                    left: 1440,  // Move right
+                    top: 530,   // Move down
+                    scaleX: 1.8, // Scale horizontally
+                    scaleY: 1.8  // Scale vertically
                   });
 
                   fisheyeRect.fire('moving');
@@ -353,10 +353,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
               } else {
                 if (gimbalRect) {
                   gimbalRect.set({
-                    left: 860,  // Move right
-                    top: 400,   // Move down
-                    scaleX: 1.25, // Scale horizontally
-                    scaleY: 1.25  // Scale vertically
+                    left: 1440,  // Move right
+                    top: 530,   // Move down
+                    scaleX: 1.8, // Scale horizontally
+                    scaleY: 1.8  // Scale vertically
                   });
 
                   gimbalRect.fire('moving');
@@ -426,8 +426,8 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                   frontUnderRect.set({
                     left: 0,  // Move right
                     top: 0,   // Move down
-                    scaleX: 2, // Scale horizontally
-                    scaleY: 2  // Scale vertically
+                    scaleX: 2.8, // Scale horizontally
+                    scaleY: 2.8  // Scale vertically
                   });
 
                   frontUnderRect.fire('moving');
@@ -436,9 +436,9 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 if (drillRect) {
                   drillRect.set({
                     left: 0,  // Move right
-                    top: 450,   // Move down
-                    scaleX: 2, // Scale horizontally
-                    scaleY: 2  // Scale vertically
+                    top: 540,   // Move down
+                    scaleX: 2.8, // Scale horizontally
+                    scaleY: 2.8  // Scale vertically
                   });
 
                   drillRect.fire('moving');
@@ -446,10 +446,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 }
                 if (gimbalRect) {
                   gimbalRect.set({
-                    left: 700,  // Move right
-                    top: 450,   // Move down
-                    scaleX: 2, // Scale horizontally
-                    scaleY: 2  // Scale vertically
+                    left: 1100,  // Move right
+                    top: 540,   // Move down
+                    scaleX: 2.8, // Scale horizontally
+                    scaleY: 2.8  // Scale vertically
                   });
 
                   gimbalRect.fire('moving');
@@ -457,10 +457,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 }
                 if (carouselRect) {
                   carouselRect.set({
-                    left: 700,  // Move right
+                    left: 1100,  // Move right
                     top: 0,   // Move down
-                    scaleX: 2, // Scale horizontally
-                    scaleY: 2  // Scale vertically
+                    scaleX: 2.8, // Scale horizontally
+                    scaleY: 2.8  // Scale vertically
                   });
 
                   carouselRect.fire('moving');
@@ -470,10 +470,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 // Prioritize ideal driving setup around front under (for ground clearance)
                 if (frontRect) {
                   frontRect.set({
-                    left: 890,  // Move right
+                    left: 1050,  // Move right
                     top: 0,   // Move down
-                    scaleX: 0.85, // Scale horizontally
-                    scaleY: 0.85  // Scale vertically
+                    scaleX: 1.2, // Scale horizontally
+                    scaleY: 1.2  // Scale vertically
                   });
 
                   frontRect.fire('moving');
@@ -481,10 +481,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 }
                 if (lHipRect) {
                   lHipRect.set({
-                    left: 610,  // Move right
+                    left: 650,  // Move right
                     top: 0,   // Move down
-                    scaleX: 0.85, // Scale horizontally
-                    scaleY: 0.85  // Scale vertically
+                    scaleX: 1.2, // Scale horizontally
+                    scaleY: 1.2  // Scale vertically
                   });
 
                   lHipRect.fire('moving');
@@ -492,10 +492,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 }
                 if (rHipRect) {
                   rHipRect.set({
-                    left: 1170,  // Move right
+                    left: 1450,  // Move right
                     top: 0,   // Move down
-                    scaleX: 0.85, // Scale horizontally
-                    scaleY: 0.85  // Scale vertically
+                    scaleX: 1.2, // Scale horizontally
+                    scaleY: 1.2  // Scale vertically
                   });
 
                   rHipRect.fire('moving');
@@ -503,10 +503,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 }
                 if (rearRect) {
                   rearRect.set({
-                    left: 890,  // Move right
-                    top: 210,   // Move down (leaves some room for controls)
-                    scaleX: 0.85, // Scale horizontally
-                    scaleY: 0.85  // Scale vertically
+                    left: 1000,  // Move right
+                    top: 260,   // Move down (leaves some room for controls)
+                    scaleX: 1.4, // Scale horizontally
+                    scaleY: 1.4  // Scale vertically
                   });
 
                   rearRect.fire('moving');
@@ -515,9 +515,9 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 if (frontUnderRect) {
                   frontUnderRect.set({
                     left: 0,  // Move right
-                    top: 450,   // Move down
-                    scaleX: 2, // Scale horizontally
-                    scaleY: 2  // Scale vertically
+                    top: 550,   // Move down
+                    scaleX: 2.9, // Scale horizontally
+                    scaleY: 2.9  // Scale vertically
                   });
 
                   frontUnderRect.fire('moving');
@@ -525,10 +525,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 }
                 if (gimbalRect) {
                   gimbalRect.set({
-                    left: 700,  // Move right
-                    top: 450,   // Move down
-                    scaleX: 2, // Scale horizontally
-                    scaleY: 2  // Scale vertically
+                    left: 950,  // Move right
+                    top: 550,   // Move down
+                    scaleX: 2.9, // Scale horizontally
+                    scaleY: 2.9  // Scale vertically
                   });
 
                   gimbalRect.fire('moving');
@@ -538,8 +538,8 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                   scoopsRect.set({
                     left: 0,  // Move right
                     top: 0,   // Move down
-                    scaleX: 1.1, // Scale horizontally
-                    scaleY: 1.1  // Scale vertically
+                    scaleX: 2, // Scale horizontally
+                    scaleY: 2  // Scale vertically
                   });
 
                   scoopsRect.fire('moving');
@@ -547,10 +547,10 @@ const CamControlHeader = ({streamUpdateFunc, camBarList}) => {
                 }
                 if (drillRect) {
                   drillRect.set({
-                    left: 400,  // Move right
-                    top: 200,   // Move down
-                    scaleX: 1.1, // Scale horizontally
-                    scaleY: 1.1  // Scale vertically
+                    left: 1500,  // Move right
+                    top: 250,   // Move down
+                    scaleX: 1.45, // Scale horizontally
+                    scaleY: 1.45  // Scale vertically
                   });
 
                   drillRect.fire('moving');
