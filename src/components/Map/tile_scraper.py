@@ -8,11 +8,11 @@ minZoom = 0
 
 last_time = 0
 
-topLeft = (38.50468662134652, -111.49436671960635)
-bottomRight = (38.2285122502217, -110.55931854036206)
+topLeft = (38.28815, -111.47479)
+bottomRight = (38.28710, -111.47172)
 
 vectorDownloadLocation = "./tiles/v3"
-rasterDownloadLocation = "./tiles/satellite-v2"
+rasterDownloadLocation = "./tiles/"
 
 def degreesToRadians(degrees):
     return degrees * (math.pi / 180)
@@ -51,11 +51,11 @@ for zoom in range(minZoom, maxZoom + 1):
     done = 0
     for y in range(topLeftY, bottomRightY + 1):
         for x in range(topLeftX, bottomRightX + 1):
-            tile = f"{zoom}/{x}/{y}"
-            os.system(f"mkdir -p {rasterDownloadLocation}/{zoom}/{x}")
+            tile = f"{zoom}/{y}/{x}"
+            os.system(f"mkdir -p {rasterDownloadLocation}/{zoom}/{y}")
             # Uncomment the following lines to download tiles
             # vectorUrl = f"https://api.maptiler.com/tiles/v3/{zoom}/{x}/{y}.pbf?key=6iodqdahM5ZxV3S69uUq"
-            rasterUrl = f"https://api.maptiler.com/tiles/satellite-v2/{zoom}/{x}/{y}.jpg?key=6iodqdahM5ZxV3S69uUq"
+            rasterUrl = f"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{zoom}/{y}/{x}.png"
             # os.system(f"curl -o {vectorDownloadLocation}/{tile}.pbf {vectorUrl}")
             # subprocess.Popen(f"curl -o {rasterDownloadLocation}/{tile}.jpg {rasterUrl} > /dev/null", shell=True)
             
@@ -64,13 +64,13 @@ for zoom in range(minZoom, maxZoom + 1):
                 os.system(f"curl -s -o {rasterDownloadLocation}/{tile}.jpg {rasterUrl} > /dev/null")
                 
             # Check the file contents to see if it starts with "To"
-            with open(f"{rasterDownloadLocation}/{tile}.jpg", "rb") as f:
-                file_contents = f.read(2)
-                if file_contents.startswith(b"To"):
-                    print(f"File {rasterDownloadLocation}/{tile}.jpg is empty, deleting")
-                    os.remove(f"{rasterDownloadLocation}/{tile}.jpg")
-                    print("We reached the api request limit")
-                    exit(1)
+            # with open(f"{rasterDownloadLocation}/{tile}.png", "rb") as f:
+            #     file_contents = f.read(2)
+            #     if file_contents.startswith(b"To"):
+            #         print(f"File {rasterDownloadLocation}/{tile}.jpg is empty, deleting")
+            #         os.remove(f"{rasterDownloadLocation}/{tile}.jpg")
+            #         print("We reached the api request limit")
+            #         exit(1)
                 
             done += 1
             if time.time() - last_time > 0.2:

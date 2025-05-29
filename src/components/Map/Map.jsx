@@ -203,9 +203,6 @@ const MapPage = () => {
         setAutonomyStatus(message.data);
     })}, []);
     useEffect(() => {goalAlertSubscriber.subscribe((message) => {
-        if(message.data === true) {
-            window.alert("Goal Reached!"); // TODO: For some reason this triggers twice, fix at some point
-        }
         setGoalStatus(message.data); 
     });}, []);
 
@@ -236,9 +233,6 @@ const MapPage = () => {
         messageType: 'std_msgs/msg/Bool'
     });
     const autonomyDriveToAuto = () => {
-        if(!window.confirm("Are you sure you want to toggle " + (selectedAutonomyMode ? "Autonomy Mode" : "Teleop Mode") + "?")) {
-            return;
-        }
         autonomyDriveToAutoPublisher.publish(new ROSLIB.Message({data: !selectedAutonomyMode}));
         setSelectedAutonomyMode(!selectedAutonomyMode);
     };
@@ -359,7 +353,7 @@ const MapPage = () => {
                     <input type="number" id="speed_input" name="speed_input" min="0" max="1" step="0.01" ref={desiredSpeed} defaultValue={1}/>
                     <button onClick={autonomySetSpeed}>Speed</button>
                 </div>
-                <h1>Waypoints:</h1>
+                <h1 style={{marginTop: '400px'}}>Waypoints:</h1>
                 <ul>
                     {markerLocations.map((marker) => 
                     <li style={{listStyle: "none"}}>
@@ -367,6 +361,9 @@ const MapPage = () => {
                     </li>)}
                 </ul>
                 <button onClick={submitMarkers}>Submit Markers</button>
+                <div id="autonomy_indicator" style={{backgroundColor: autonomyStatus ? goalStatus ? 'green' : 'red' : 'blue', position: 'absolute', top: '20vh'}}>
+                        <h1 style={{fontSize: 100, paddingTop: '50px', paddingBottom: '50px'}}>{autonomyStatus ? goalStatus ? 'ARRIVED' : 'AUTONOMY' : 'TELEOP'}</h1>
+                </div>
             </div>
         </div>
     );
