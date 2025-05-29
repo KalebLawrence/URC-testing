@@ -121,7 +121,8 @@ const SciencePage = () => {
         messageType: 'std_msgs/msg/Float32'
     })
     picoMoistureTopicListener.subscribe((message) => {
-        setProbeMoisture(message.data);
+        let utahMoistureParameter = 515 / 48315; // Soil sample test vs Utah Dry Soil
+        setProbeMoisture(message.data * utahMoistureParameter);
     })
 
     // Drill Depth Slider
