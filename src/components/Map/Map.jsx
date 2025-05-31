@@ -170,13 +170,29 @@ const MapPage = () => {
         return metersPerPixel;
     }
 
+    const submitMarker = (index) => {
+        var marker = markerLocations[index];
+        
+        const msg = {
+            index: index,
+            latitude: parseFloat(marker.latitude),
+            longitude: parseFloat(marker.longitude),
+            point_type: marker.point_type,
+            radius: marker.radius,
+            parent: marker.parent,
+            children: marker.children
+        }
+
+        waypointPublisher.publish(new ROSLIB.Message(msg));
+    }
+
     const submitMarkers = () => {
         let i = 0;
         markerLocations.forEach((marker) => {
             const msg = {
                 index: i,
-                latitude: marker.latitude,
-                longitude: marker.longitude,
+                latitude: parseFloat(marker.latitude),
+                longitude: parseFloat(marker.longitude),
                 point_type: marker.point_type,
                 radius: marker.radius,
                 parent: marker.parent,
@@ -348,7 +364,7 @@ const MapPage = () => {
                     <h1>Autonomy Status: {autonomyStatus === false ? "Teleop" : goalStatus === false ? "Autonomy" : "Goal"}</h1>
                     <button onClick={autonomyQueuePop}>Pop From Queue</button>
                     <button onClick={autonomyQueueClear}>Clear Queue</button>
-                    <button onClick={autonomyDriveToAuto}>Switch To {selectedAutonomyMode === true ? "Autonomy" : "Teleop"}</button><br/>
+                    <button onClick={autonomyDriveToAuto}>Begin Autonomy</button><br/>
                     <label for="speed_input">Speed:</label>
                     <input type="number" id="speed_input" name="speed_input" min="0" max="1" step="0.01" ref={desiredSpeed} defaultValue={1}/>
                     <button onClick={autonomySetSpeed}>Speed</button>
@@ -357,12 +373,12 @@ const MapPage = () => {
                 <ul>
                     {markerLocations.map((marker) => 
                     <li style={{listStyle: "none"}}>
-                            <Waypoint props={{marker: marker, stateFunction: updateMarker, moveFunction: moveMarker, index:markerLocations.indexOf(marker)}}></Waypoint>
+                            <Waypoint props={{marker: marker, stateFunction: updateMarker, moveFunction: moveMarker, submitFunction: submitMarker, index:markerLocations.indexOf(marker)}}></Waypoint>
                     </li>)}
                 </ul>
                 <button onClick={submitMarkers}>Submit Markers</button>
-                <div id="autonomy_indicator" style={{backgroundColor: autonomyStatus ? goalStatus ? 'green' : 'red' : 'blue', position: 'absolute', top: '20vh'}}>
-                        <h1 style={{fontSize: 100, paddingTop: '50px', paddingBottom: '50px'}}>{autonomyStatus ? goalStatus ? 'ARRIVED' : 'AUTONOMY' : 'TELEOP'}</h1>
+                <div id="autonomy_indicator" style={{backgroundColor: goalStatus ? 'green' : 'rgba(0, 0, 0, 0)', position: 'absolute', top: '20vh'}}>
+                        <h1 style={{fontSize: 100, paddingTop: '50px', paddingBottom: '50px'}}>{goalStatus ? 'ARRIVED' : ''}</h1>
                 </div>
             </div>
         </div>
