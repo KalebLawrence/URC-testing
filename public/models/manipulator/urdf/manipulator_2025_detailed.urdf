@@ -1,21 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <robot name="manipulator_2025">
+    <link name="world"/>
     <link name="base_link">
-        <origin rpy="0 0 0" xyz="0 0 0" />
-    </link>
+        </link>
 
     <link name="linear_rail">
         <visual>
             <origin xyz="0 0 0" rpy="0 0 0"/>  
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/linear_rail.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/linear_rail.obj" scale="1. 1. 1."/>
             </geometry>
         </visual>
         <collision>
             <origin xyz="0 0 0" rpy="0 0 0"/>  
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/linear_rail.obj" scale="1. 1. 1."/> <!-- Use the same dimensions as the visual -->
-            </geometry>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/linear_rail.obj" scale="1. 1. 1."/> </geometry>
         </collision>
     </link>
 
@@ -23,13 +22,13 @@
         <visual>
             <origin xyz="0.001 0 -0.09710" rpy="0 0 0"/>  
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/arm_base.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/arm_base.obj" scale="1. 1. 1."/>
             </geometry>
         </visual>
         <collision>
             <origin xyz="0.001 0 -0.09710" rpy="0 0 0"/>  
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/arm_base.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/arm_base.obj" scale="1. 1. 1."/>
             </geometry>
         </collision>
     </link>
@@ -38,13 +37,13 @@
         <visual>
             <origin xyz="0.001 0 -0.09710" rpy="0 0 0"/>  
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/lower_arm.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/lower_arm.obj" scale="1. 1. 1."/>
             </geometry>
         </visual>
         <collision>
             <origin xyz="0.001 0 -0.09710" rpy="0 0 0"/>  
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/lower_arm.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/lower_arm.obj" scale="1. 1. 1."/>
             </geometry>
         </collision>
     </link>
@@ -53,13 +52,13 @@
         <visual>
             <origin xyz="0.05282 0 -0.53102" rpy="0 0 0"/>
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/upper_arm.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/upper_arm.obj" scale="1. 1. 1."/>
             </geometry>
         </visual>
         <collision>
             <origin xyz="0.05282 0 -0.53102" rpy="0 0 0"/>
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/upper_arm.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/upper_arm.obj" scale="1. 1. 1."/>
             </geometry>
         </collision>
     </link>
@@ -68,13 +67,13 @@
         <visual>
             <origin xyz="0.41474 0.05269 -0.25621" rpy="0 0 0"/>
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/pitch_control.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/pitch_control.obj" scale="1. 1. 1."/>
             </geometry>
         </visual>
         <collision>
             <origin xyz="0.41474 0.05269 -0.25621" rpy="0 0 0"/>
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/pitch_control.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/pitch_control.obj" scale="1. 1. 1."/>
             </geometry>
         </collision>
     </link>
@@ -83,13 +82,13 @@
         <visual>
             <origin xyz="0.34539 0 -0.40613" rpy="0 0.440230 0"/>
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/RMD-X6-V3.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/RMD-X6-V3.obj" scale="1. 1. 1."/>
             </geometry>
         </visual>
         <collision>
             <origin xyz="0.34539 0 -0.40613" rpy="0 0.440230 0"/>
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/RMD-X6-V3.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/RMD-X6-V3.obj" scale="1. 1. 1."/>
             </geometry>
         </collision>
     </link>
@@ -98,13 +97,13 @@
         <visual>
             <origin xyz="0.34539 0 -0.40613" rpy="0 0.440230 0"/>  
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/end_effector.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/end_effector.obj" scale="1. 1. 1."/>
             </geometry>
         </visual>
         <collision>
             <origin xyz="0.34539 0 -0.40613" rpy="0 0.440230 0"/>
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/end_effector.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/end_effector.obj" scale="1. 1. 1."/>
             </geometry>
         </collision>
     </link>
@@ -113,22 +112,27 @@
         <visual>
             <origin xyz="0.34539 0 -0.40613" rpy="0 0.440230 0"/>
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/mobile_claw.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/mobile_claw.obj" scale="1. 1. 1."/>
             </geometry>
         </visual>
         <collision>
             <origin xyz="0.34539 0 -0.40613" rpy="0 0.440230 0"/>
             <geometry>
-                <mesh filename="package://moveit_2025/meshes/mobile_claw.obj" scale="1. 1. 1."/>
+                <mesh filename="/home/urc/ros2-rover-gui/public/models/manipulator/meshes/mobile_claw.obj" scale="1. 1. 1."/>
             </geometry>
         </collision>
     </link>
+
+    <joint name="world_to_base" type="fixed">
+        <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+        <parent link="world" />
+        <child link="base_link" />
+    </joint>
 
     <joint name="base_joint" type="fixed">
         <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
         <parent link="base_link" />
         <child link="linear_rail" />
-        <axis xyz="0.0 0.0 1.0" />
     </joint>
 
     <joint name="joint_arm_base" type="prismatic">
@@ -171,12 +175,12 @@
         <limit lower="-1.57" upper="1.57" effort="10" velocity="1.0"/>
     </joint>
 
-    <joint name="joint_end_effector" type="prismatic">
+    <joint name="joint_end_effector" type="fixed">
         <parent link="claw_rotator"/>
         <child link="end_effector"/>
         <origin xyz="0 0 0" rpy="0 0 0"/>
-        <axis xyz="0 0 0"/>
-        <limit lower="0" upper="0" effort="10" velocity="1.0"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="0" upper="0.1" effort="10" velocity="1.0"/>
     </joint>
 
     <joint name="joint_mobile_claw" type="prismatic">
@@ -184,6 +188,6 @@
         <child link="mobile_claw"/>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <axis xyz="0 1 0"/>
-        <limit lower="-0.06809" upper="-0.07276" effort="10" velocity="1.0"/>
+        <limit lower="-0.07276" upper="0.06809" effort="10" velocity="1.0"/>
     </joint>  
 </robot>

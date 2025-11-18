@@ -2,7 +2,7 @@
 
 # set -e
 
-source ~/workspace-daedalus/install/setup.bash 
+source ~/workspace-newrobot2026/install/setup.bash 
 
 (ros2 launch rosbridge_server rosbridge_websocket_launch.xml) &
 

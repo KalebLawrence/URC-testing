@@ -74,6 +74,21 @@ const styles = {
   },
 };
 
+// New Visualizer Component
+const RobotVisualizer = () => {
+  return (
+    <div style={{ height: "300px", width: "100%", background: "black", flexShrink: 0 }}>
+      <iframe
+        src="http://localhost:7000"
+        width="100%"
+        height="100%"
+        style={{ border: "none" }}
+        title="Robot Simulation"
+      />
+    </div>
+  );
+};
+
 const drivebaseConfig = [
   { label: "front (L)", motorTopicPath: "/drivetrain/front_left" },
   { label: "front (R)", motorTopicPath: "/drivetrain/front_right" },
@@ -145,7 +160,10 @@ const App = () => {
           </Routes>
         </div>
         <div style={styles.rightSidebar}>
-
+		<div style={{ color: "black", fontWeight: "bold", marginBottom: "5px" }}>
+            	Live Simulation
+          	</div>
+          <RobotVisualizer />
           <ArmDebug/>
           <div style={styles.motorGroupsContainer}>
             <div style={styles.motorGroup}>
