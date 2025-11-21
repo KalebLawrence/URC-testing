@@ -103,7 +103,7 @@ finally:
     node.destroy_node()
     rclpy.shutdown()
 
-'''
+''' Johns Original code in case something is wrong can be removed once tested more
 variable_positions = [
     (idx, joint_name, pos_idx, float(lower_limits[idx]), float(upper_limits[idx]))
     for idx, (joint_name, pos_idx) in enumerate(joint_info)
