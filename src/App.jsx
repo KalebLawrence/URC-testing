@@ -14,7 +14,7 @@ const styles = {
   container: {
     display: "flex",
     height: "100vh",
-    overflow: "hidden", // Prevents scrollbars when window is moved near edges
+    overflow: "auto", // Prevents scrollbars when window is moved near edges
   },
   leftSidebar: {
     width: "40px",
@@ -79,7 +79,7 @@ const RobotVisualizer = ({ height = "300px", width = "100%" }) => {
       background: "black", 
       flexShrink: 0,
       border: "none", 
-      overflow: "hidden"
+      overflow: "auto"
     }}>
       <iframe
         src="http://localhost:7000"
@@ -146,7 +146,7 @@ const DraggableWindow = ({ children, title = "Window" }) => {
       display: 'flex',
       flexDirection: 'column',
       resize: 'both',
-      overflow: 'hidden',
+      overflow: 'auto',
       minWidth: '200px',
       minHeight: '150px',
     }}>

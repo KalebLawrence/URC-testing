@@ -76,6 +76,66 @@ const SingleCam = ({
   // TODO see if we can pass in the current quality from the parent component to default these correctly
   const [desired_fps, setDesiredFps] = React.useState('15');
   const [currentResolution, setCurrentResolution] = React.useState(1); // Default to low resolution (320x180)
+  
+  // --- NEW 2-AXIS GIMBAL LOGIC START ---
+  const [yaw, setYaw] = React.useState(0.0);
+  const [pitch, setPitch] = React.useState(0.0);
+  const GIMBAL_ID = 22;
+
+  // Limits based on the README
+  const YAW_LIMIT = 135.0;
+  const PITCH_MIN = -30.0;
+  const PITCH_MAX = 90.0;
+  const STEP = 10.0; 
+
+  const moveGimbal = (axis, direction) => {
+    let newYaw = yaw;
+    let newPitch = pitch;
+
+    if (axis === 'yaw') {
+        if (direction === 'left') newYaw -= STEP;
+        if (direction === 'right') newYaw += STEP;
+        if (direction === 'center') newYaw = 0.0;
+        
+        // Safety Limits
+        if (newYaw > YAW_LIMIT) newYaw = YAW_LIMIT;
+        if (newYaw < -YAW_LIMIT) newYaw = -YAW_LIMIT;
+        setYaw(newYaw);
+
+    } else if (axis === 'pitch') {
+        if (direction === 'up') newPitch -= STEP; // Assuming negative is Up
+        if (direction === 'down') newPitch += STEP; // Assuming positive is Down
+        if (direction === 'center') newPitch = 0.0;
+        
+        // Safety Limits
+        if (newPitch > PITCH_MAX) newPitch = PITCH_MAX;
+        if (newPitch < PITCH_MIN) newPitch = PITCH_MIN;
+        setPitch(newPitch);
+    }
+
+    // Creates the JointState message required by the Python driver
+    const gimbalTopic = new ROSLIB.Topic({
+      ros: cm_ros_interface.ros,
+      name: '/gimbal_move_pos', 
+      messageType: 'sensor_msgs/JointState'
+    });
+
+    const jointMsg = new ROSLIB.Message({
+        header: {
+            seq: 0,
+            stamp: { sec: 0, nsec: 0 },
+            frame_id: ''
+        },
+        name: ['yaw', 'pitch'], // MUST match the Python driver names
+        position: [newYaw, newPitch], // Sends both positions every time
+        velocity: [],
+        effort: []
+    });
+
+    gimbalTopic.publish(jointMsg);
+    console.log(`Gimbal Move: Yaw=${newYaw}, Pitch=${newPitch}`);
+  }
+  // --- NEW 2-AXIS GIMBAL LOGIC END ---
 
   const change_fps = (fps) => {
     if (fps > 30) {
@@ -220,6 +280,33 @@ const SingleCam = ({
               Flip
             </button>
           </div>
+          {/* --- NEW GIMBAL CONTROLS (With Up/Down) --- */}
+          {camera_id === GIMBAL_ID && (
+            <div style={{ marginTop: '10px', paddingTop: '5px', borderTop: '1px solid #666', textAlign: 'center' }}>
+              
+              {/* Pitch Controls (Up) */}
+              <div style={{ marginBottom: '5px' }}>
+                <button onClick={() => moveGimbal('pitch', 'up')} style={styles.utilityButton}>⬆ Up</button>
+              </div>
+
+              {/* Yaw Controls (Left/Right) */}
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '5px' }}>
+                <button onClick={() => moveGimbal('yaw', 'left')} style={styles.utilityButton}>⬅ Left</button>
+                <button onClick={() => moveGimbal('yaw', 'center')} style={{...styles.startButton, margin: '0 5px'}}>Center Yaw</button>
+                <button onClick={() => moveGimbal('yaw', 'right')} style={styles.utilityButton}>Right ➡</button>
+              </div>
+
+              {/* Pitch Controls (Center/Down) */}
+              <div>
+                <button onClick={() => moveGimbal('pitch', 'center')} style={{...styles.startButton, margin: '0 5px'}}>Center Pitch</button>
+              </div>
+              <div style={{ marginTop: '5px' }}>
+                <button onClick={() => moveGimbal('pitch', 'down')} style={styles.utilityButton}>⬇ Down</button>
+              </div>
+
+            </div>
+          )}
+          {/* ----------------------------------------- */}
         </div>
       </details>
     </div>
